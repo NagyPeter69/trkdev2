@@ -663,11 +663,10 @@ template to copy.
 **Switch's actual address**: `192.168.1.8:51088`, HTTPS only since 2026-12-01, reached as
 `https://switch.colorcom.hu:51088` (`SWITCHBASEURL`, plus `SWITCHLOGINURL`/`SWITCHURL` built
 from it, in `engine/switchconstant.php`; a hardcoded literal, not `getenv()`-backed like the
-credentials in "Access / credentials reference" below). Each box that talks to Switch needs two
-things outside the repo:
-- `/etc/hosts`: `192.168.1.8 switch.colorcom.hu`, to match Switch's `*.colorcom.hu` cert.
-- The GlobalSign GCC R46 AlphaSSL CA 2025 intermediate in `/usr/local/share/ca-certificates`,
-  because Switch serves only the leaf certificate.
+credentials in "Access / credentials reference" below). Each box that talks to Switch needs one
+thing outside the repo: the `/etc/hosts` line `192.168.1.8 switch.colorcom.hu`, so the name
+matches Switch's `*.colorcom.hu` cert. Switch serves the full chain, so the stock CA bundle
+verifies it.
 
 Why HTTPS: the Sophos firewall's FastPath offload is broken, so plain HTTP went through snort
 at ~33 MB/s per flow. The address is fixed/static for the time being, per the project owner,

@@ -38,7 +38,7 @@ scaffolding to remove before go-live (section 7), not something to leave in plac
 ### 1.1 Firewall: block Switch and mail during testing
 
 Enfocus Switch integration lives at a hardcoded IP (`engine/switchconstant.php`:
-`SWITCHBASEURL`, currently `https://switch.colorcom.hu:51088` = `192.168.1.8` via `/etc/hosts`, plus the AlphaSSL intermediate CA; see SYSTEM_STATE.md) and outbound mail goes to
+`SWITCHBASEURL`, currently `https://switch.colorcom.hu:51088` = `192.168.1.8` via `/etc/hosts`; see SYSTEM_STATE.md) and outbound mail goes to
 `MAIL_HOST` (`engine/constans.php`, resolves to a separate IP, e.g. `10.10.30.11` for
 `mail.colorcom.hu`). Before any data migration or testing against real production data on a
 clone, block both so nothing you do can reach the real Switch instance or send real email:
