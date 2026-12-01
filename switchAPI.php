@@ -14,9 +14,8 @@ function SwitchLogin() {
 	$data = "username=".$username."&password=".$password;
 	
 	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, "http://192.168.1.8:51088/login" );
+	curl_setopt($ch, CURLOPT_URL, "https://switch.colorcom.hu:51088/login" );
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 	
 	curl_setopt($ch, CURLOPT_HTTPHEADER, $headers );
 	curl_setopt($ch, CURLOPT_POST, 1);
@@ -38,9 +37,8 @@ function SwitchGetSubmitPonts( $target = NULL ) {
 		);
 	
 	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, "http://192.168.1.8:51088/api/v1/submitpoints/" );
+	curl_setopt($ch, CURLOPT_URL, "https://switch.colorcom.hu:51088/api/v1/submitpoints/" );
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 	curl_setopt($ch, CURLOPT_HTTPHEADER, $headers );
 	$server_output = curl_exec ($ch);
 	

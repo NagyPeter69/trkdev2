@@ -660,10 +660,19 @@ you ever find this machine (or a clone) back on `ENVIRONMENT=developer`, re-appl
 described in this section** rather than assuming production's current openness is itself the
 template to copy.
 
-**Switch's actual address**: `192.168.1.8:51088` (`SWITCHLOGINURL`/`SWITCHURL` in
-`engine/switchconstant.php`, hardcoded literal, not `getenv()`-backed like the credentials in
-"Access / credentials reference" below) — fixed/static for the time being, per the project
-owner, 2026-09-06. If this ever changes, `switchconstant.php` is the one place to update; the
+**Switch's actual address**: `192.168.1.8:51088`, HTTPS only since 2026-12-01, reached as
+`https://switch.colorcom.hu:51088` (`SWITCHBASEURL`, plus `SWITCHLOGINURL`/`SWITCHURL` built
+from it, in `engine/switchconstant.php`; a hardcoded literal, not `getenv()`-backed like the
+credentials in "Access / credentials reference" below). Each box that talks to Switch needs two
+things outside the repo:
+- `/etc/hosts`: `192.168.1.8 switch.colorcom.hu`, to match Switch's `*.colorcom.hu` cert.
+- The GlobalSign GCC R46 AlphaSSL CA 2025 intermediate in `/usr/local/share/ca-certificates`,
+  because Switch serves only the leaf certificate.
+
+Why HTTPS: the Sophos firewall's FastPath offload is broken, so plain HTTP went through snort
+at ~33 MB/s per flow. The address is fixed/static for the time being, per the project owner,
+2026-09-06. If it ever changes, `switchconstant.php` is the one place to update. (The legacy,
+unused root `switchAPI.php` has its own literal copy.) The
 various `*-handler.php` comments about "the gateway at 10.10.30.250" concern *inbound* traffic
 routing, a separate thing from this outbound address.
 
