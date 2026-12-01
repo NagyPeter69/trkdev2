@@ -178,7 +178,7 @@ fi
 # ---------------------------------------------------------------------------
 section "Switch connectivity"
 
-SWITCH_HOST_PORT=$(grep -oP "SWITCHURL.*http://\K[^/]*" "$WEBROOT/engine/switchconstant.php" 2>/dev/null)
+SWITCH_HOST_PORT=$(grep -oP 'SWITCHBASEURL", "https?://\K[^/"]*' "$WEBROOT/engine/switchconstant.php" 2>/dev/null)
 if [ -z "$SWITCH_HOST_PORT" ]; then
 	warn "could not extract Switch host:port from engine/switchconstant.php"
 else
