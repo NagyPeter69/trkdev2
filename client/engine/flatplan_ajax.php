@@ -2155,9 +2155,25 @@
 				// stored stage count (which is hidden/meaningless for
 				// Hybrid), so FIN-view approvals are always allowed.
 				if( $_GET['fpver'] == "FIN" && ( $fpstages == 2 or $fpstages == 3 or $fpworkflow == "Hybrid" ) ) $allowed = true;
+				// 2/3-stage job with no FIN pages yet: BASIC is the
+				// approvable stage - the same rule flatplan.php's
+				// $allowedOpt applies to its accept/reject buttons
+				// (BAV is approved this way). Without it this poll wiped
+				// the footer status/buttons for every user on such jobs.
+				if( !$allowed && $_GET['fpver'] == "" && ( $fpstages == 2 or $fpstages == 3 ) && $fpworkflow != "Hybrid" ) {
+					$finCheck = sql_get( "pageinfo", "(type='ad' OR type='magazine') AND code='".$status[0][3]."' AND issue='".$status[0][4]."' AND fin='1' LIMIT 1", "id" );
+					if( count( $finCheck ) == 0 ) $allowed = true;
+					}
 
 				//$text[] = $fpstages;
-				if( ( $status[0][2] == "ad" or $status[0][2] == "magazine" ) && $allowed ) {
+				if( ( $status[0][2] == "ad" or $status[0][2] == "magazine" ) && !$allowed ) {
+					// Stage not approvable here: still show the page's
+					// state, read-only, instead of a blank footer.
+					if( $status[0][0] == 2 ) $text[] = "<div style='color: rgb( 1, 188, 0 ) !important; padding-top: 1px;'>".$lang["flatplan"]["approved"]."</div>";
+					elseif( $status[0][0] == 3 ) $text[] = "<div style='color: rgb( 254, 0, 3 ) !important; padding-top: 1px;'>".$lang["flatplan"]["rejected"]."</div>";
+					else $text[] = "";
+					}
+				elseif( ( $status[0][2] == "ad" or $status[0][2] == "magazine" ) && $allowed ) {
 					
 					$status = $status[0];
 					
