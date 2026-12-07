@@ -75,6 +75,16 @@ if( $_GET['op'] == 'load_publications' ) {
 				}
 			}
 		
+		// The showMagazines pass and the pubName pass above can both pick up
+		// the same magazine (e.g. an Adhoc one whose publisher_id was set to
+		// the client) - list each magazine once.
+		$seenMags = array();
+		$magazines = array_values( array_filter( $magazines, function( $m ) use ( &$seenMags ) {
+			if( isset( $seenMags[ $m[0] ] ) ) return false;
+			$seenMags[ $m[0] ] = true;
+			return true;
+			} ) );
+
 		usort($magazines, querySort(2) );
 		$xml = simplexml_load_file( '../xml/'.PMD.'.xml' );
 		$xpath = $xml->xpath('/Publications');

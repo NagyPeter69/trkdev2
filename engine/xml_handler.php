@@ -841,10 +841,21 @@
 				// would silently desync MariaDB from what PMD/Switch now say,
 				// breaking the three-way consistency (MariaDB -> PMD -> Switch)
 				// this file exists to keep.
+				//
+				// Adhoc magazines are the exception: their publisher_id stays
+				// 0 by design (the header's "Adhoc" client filter selects on
+				// publisher_id=0) and the client lives in magazines.pubName
+				// instead. Writing the client's id here took HIS61 out of the
+				// Adhoc listing and listed it twice under its client
+				// (2026-12-07), so for Adhoc only pubName follows the change.
 				if( array_key_exists( 'Client', $values ) && $values['Client'] != '' ) {
-					$publisher = sql_get( 'publishers', 'name="'.$values['Client'].'"', 'id' );
+					$publisher = sql_get( 'publishers', 'name="'.$values['Client'].'"', 'id, name' );
 					if( !empty( $publisher[0][0] ) ) {
-						sql_update( 'magazines', 'publisher_id="'.$publisher[0][0].'"', 'code="'.$values['old_code'].'"' );
+						$magType = sql_get( 'magazines', 'code="'.$values['old_code'].'"', 'type' );
+						if( ( $magType[0][0] ?? '' ) == 'Adhoc' )
+							sql_update( 'magazines', 'pubName="'.$publisher[0][1].'"', 'code="'.$values['old_code'].'"' );
+						else
+							sql_update( 'magazines', 'publisher_id="'.$publisher[0][0].'"', 'code="'.$values['old_code'].'"' );
 						}
 					}
 				break;
