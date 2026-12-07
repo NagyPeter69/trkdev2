@@ -69,6 +69,24 @@
 				$noApprovalWorkflow = false;
 				}
 
+			// The current publication ("actual") follows whatever job the
+			// user last opened anywhere - File Transfer, Assets, Timeline,
+			// an upload. Opening a Resize/Auto job there used to hide the
+			// Flatplan/Pages links for EVERY job, with no way back from the
+			// menu (Colorcom Miki, 2026-11-17: last opened NVP34/Resize in
+			// File Transfer). Keep the links whenever the user has any
+			// approval-capable job, and point them at the first one
+			// (getShortPubs() already leaves Resize/Auto out for
+			// non-SuperUsers); index2.php then makes it the current job.
+			$fpLinkId = "";
+			if( $noApprovalWorkflow ) {
+				$fpPubs = getShortPubs( $user[0] );
+				if( !empty( $fpPubs[0][0] ) ) {
+					$fpLinkId = "&id=".$fpPubs[0][0];
+					}
+				}
+			$showFlatplanLinks = ( $user[0][11] != '' && ( !$noApprovalWorkflow || $fpLinkId != "" ) );
+
 			if( 0 ) {
 				echo "<li class='planner'><a href='#'>Upload</a></li>";
 				}
@@ -84,12 +102,12 @@
 					}
 				//	}
 
-				if( $user[0][11] != '' && !$noApprovalWorkflow ) {
-					echo "<li class='"; if( $_GET['page'] == 'flatplan' ) { echo 'selected'; } echo "'><a href='?page=flatplan'>".$lang['menu']['flatplan']."</a></li>";
+				if( $showFlatplanLinks ) {
+					echo "<li class='"; if( $_GET['page'] == 'flatplan' ) { echo 'selected'; } echo "'><a href='?page=flatplan".$fpLinkId."'>".$lang['menu']['flatplan']."</a></li>";
 					}
 
-				if( $user[0][11] != '' && !$noApprovalWorkflow ) {
-					echo "<li class='"; if( $_GET['page'] == 'flatplan_preview' ) { echo 'selected'; } echo "'><a href='?page=flatplan_preview'>".$lang['menu']['pages']."</a></li>";
+				if( $showFlatplanLinks ) {
+					echo "<li class='"; if( $_GET['page'] == 'flatplan_preview' ) { echo 'selected'; } echo "'><a href='?page=flatplan_preview".$fpLinkId."'>".$lang['menu']['pages']."</a></li>";
 					}
 
 				$tr = checkTransferRight( $user[0][0], "" );
