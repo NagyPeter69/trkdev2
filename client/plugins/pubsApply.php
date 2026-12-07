@@ -126,12 +126,6 @@
 
 			toSwitch( 'new_publication' , 'publications|'.$pub[0][0], 'C_database/'.$mag[0][0].'_'.$pub[0][10].''.ISSUEPOSTFIX.'', 'issueData' );
 
-			$check = issueChecker( $mag[0][0], $pub[0][10], "calendar" );
-			if( !empty( $check[0]["id"] ) ) {
-				$dl = explode( "T", $_POST['settings']['dl'] );
-				sql_update( "calendar_post", "printDay='".$dl[0]."', numofpages='".$syncedPages."'", "id='".$check[0]["id"]."'" );
-				}
-			
 			$names = array( 'user', 'action', 'publisher', 'magazine', 'issue', 'target', 'date' );
 			$values = array( $_SESSION['intra_user'], 'modIssue', $pub[0][1], $mag[0][1], $pub[0][10], '', time() );
 			sql_add( 'system_log', $names, $values );
@@ -248,8 +242,8 @@
 			$guide = $lang["publications"]["mail_guide"];
 			
 			if( $_POST["Type"] == "Adhoc" ) {
-				$names = array( "publisher_id", "name", "code", "calendarGroup", "type", "preflight" );
-				$values = array( "0", $_POST["Name"], $_POST["Code"], "", $_POST["Type"], $_POST["Preflight"] ?? "Yes" );
+				$names = array( "publisher_id", "name", "code", "type", "preflight" );
+				$values = array( "0", $_POST["Name"], $_POST["Code"], $_POST["Type"], $_POST["Preflight"] ?? "Yes" );
 				$mid = sql_add( "magazines", $names, $values );
 				// sql_add() returns false on a failed INSERT (duplicate code
 				// racing past the check above, a DB error, etc.) - nothing
@@ -395,8 +389,8 @@
 
 			if( $_POST["Type"] == "Regular" ) {
 				$publisher = sql_aget( "publishers", "name='".$_POST["Client"]."'", "*" );
-				$names = array( "publisher_id", "name", "code", "calendarGroup", "type", "preflight" );
-				$values = array( $publisher[0]["id"], $_POST["Name"], $_POST["Code"], "", $_POST["Type"], $_POST["Preflight"] ?? "Yes" );
+				$names = array( "publisher_id", "name", "code", "type", "preflight" );
+				$values = array( $publisher[0]["id"], $_POST["Name"], $_POST["Code"], $_POST["Type"], $_POST["Preflight"] ?? "Yes" );
 				$mid = sql_add( "magazines", $names, $values );
 				// Same PMD/DB consistency guarantee as the Adhoc branch above:
 				// a failed magazine insert must not still get a PMD entry

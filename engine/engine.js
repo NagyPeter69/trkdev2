@@ -115,10 +115,6 @@ function chatRefitpage() {
 		fit_box();
 		}
 		
-	if( urlpage == "flatplan_planner" ) {
-		fit_box_planner();
-		}
-
 	if( urlpage == "flatplan_preview" ) {
 		fit_box_preview();
 		}		
@@ -212,21 +208,6 @@ function fit_box() {
 	$('#fp_holder, #fp_wrapper, #fp_holder2').height( ( ad_height-corr ) );
 	}
 
-function fit_box_planner() {
-	var ad_height = parseInt( $( "#mainPage" ).height() )-parseInt( $("#header").outerHeight())-parseInt( $("#headerExtraLine").outerHeight());
-	var in_width = parseInt( $( "#mainPage" ).width()) - 60;
-	if( in_width < 1220 ) {
-		in_width = 1220;
-		}
-
-	tdWidth = row2*200;
-	$('#content_box, #fp_content').height( ad_height );
-	
-	var padding = parseInt( $(".fp_left").css("padding-top") );
-	ad_height -= 2 * padding;
-	$('.fp_left').height( ad_height );
-	}
-	
 function rgb2hex(rgb){
  rgb = rgb.match(/^rgb((d+),s*(d+),s*(d+))$/);
  return "" +
@@ -1171,114 +1152,6 @@ function pageSelect( e, type ) {
 		}
 	}   
 
-function PlannerPageSelect( e, type ) {
-	var page = '';
-	if( type == 'mass' ) {
-		var classes = $( e.parent().parent() ).attr("class");
-		if( classes.indexOf(" ad ") !== false ) {
-			item = e.parent().parent().attr('aid');
-			var selector = "#"+currentplace+" div[aid="+item+"]";			
-			}
-		else {
-			item = e.parent().parent().attr('aname');
-			var selector = "#"+currentplace+" div[aname="+item+"]";
-			}
-
-		var needle = jQuery.inArray( item, lister );
-		var allow = 0;
-		if( needle == -1 ) {
-			lister.push( item );
-			lvalue.push( 0 );
-			needle = parseInt( lister.length )-1;
-			}
-		
-		$(selector).each(function() {
-			var page = parseInt( $(this).find(".pagenr").find("div").html() ); 
-
-			$("input:checkbox[value="+page+"]").each(function() {
-				if( $(this).prop("checked") ) {
-					$(this).prop('checked', false);
-        			$( "#"+currentplace+" #"+$(this).val()+"_selector" ).css({ opacity: '0' });
-					}
-				else {
-					$(this).prop('checked', true);
-					$( "#"+currentplace+" #"+$(this).val()+"_selector" ).css({ opacity: '1' });
-        			}
-				});
-			});
-		}
-		
-	if( type == 'single' ) {
-		page = e.attr('page');
-		$("input:checkbox[value="+page+"]").each(function() {
-			if( !$(this).prop("disabled") ) {
-				if($(this).prop('checked')){
-					$(this).prop('checked', false);
-					$( "#"+$(this).val()+"_selector" ).css({ opacity: '0' });
-					}
-				else{
-					$(this).prop('checked', true);
-					$( "#"+$(this).val()+"_selector" ).css({ opacity: '1' });
-					}
-    			}
-			});
-		}
-	} 
-
-function PlannerNumberClick( ids, fpType ) {
-	var idArray = ids.split("|");
-	var clicks = 0;
-
-    for ( var i = 0; i < idArray.length; i++ ) {	
-		var id = idArray[i];
-		
-		$( id ).off();
-		$('body')
-		.on("click", id, function(e){
-			var state = e.target.outerHTML.substring( e.target.outerHTML.indexOf('state') );
-			var start_pos = state.indexOf('"') + 1;
-			var end_pos = state.indexOf('"',start_pos);
-			state = state.substring(start_pos,end_pos);
-			
-			PlannerPageSelect( $("#"+currentplace+" #"+e.target.id+""), 'mass' );
-			})
-		.on("dblclick", id, function(e){
-			e.preventDefault();
-			});
-		}
-	}
-
-function PlannerThumbClick( ids, fpType ) {
-	var idArray = ids.split("|");
-	var clicks = 0;
-
-    for ( var i = 0; i < idArray.length; i++ ) {	
-		var id = idArray[i];
-		
-		$( id ).off();
-		$('body')
-		.on("click", id, function(e){
-			var state = e.target.outerHTML.substring( e.target.outerHTML.indexOf('state') );
-			var start_pos = state.indexOf('"') + 1;
-			var end_pos = state.indexOf('"',start_pos);
-			state = state.substring(start_pos,end_pos);
-			var check = e.target;
-			
-			if( !$(check).hasClass( "fp-icons" ) ) {
-				if( $("#"+currentplace+" #"+e.target.id+"[state='"+state+"']").hasClass( 'thumb' ) ) {
-					thumbClick( $("#"+currentplace+" #"+e.target.id+"[state='"+state+"']"), 'single', e );
-					}
-				else if( $("#"+currentplace+" #"+e.target.id+"[state='"+state+"']").hasClass( 'pagenr' ) ) {
-					pageSelect( $("#"+currentplace+" #"+e.target.id+"[state='"+state+"']"), 'single' );
-					}
-				}
-			})
-		.on("dblclick", id, function(e){
-			e.preventDefault();
-			});
-		}
-	}
-	
 function singleDoubleClick( ids, fpType ) {
 	var DELAY = 200,
    		clicks = 0,
@@ -1326,16 +1199,14 @@ function singleDoubleClick( ids, fpType ) {
 
 			else {
 
-				if( fpType != "PLAN" ) {
-					clearTimeout(timer);
-					if( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']").hasClass( 'thumb' ) ) {
-						thumbClick( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']"), 'mass', e );
-						}
-					else if( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']").hasClass( 'pagenr' ) ) {
-						pageSelect( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']"), 'mass' );
-						}
-					clicks = 0;
+				clearTimeout(timer);
+				if( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']").hasClass( 'thumb' ) ) {
+					thumbClick( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']"), 'mass', e );
 					}
+				else if( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']").hasClass( 'pagenr' ) ) {
+					pageSelect( $("#"+currentplace+" #"+matched.id+"[state='"+state+"']"), 'mass' );
+					}
+				clicks = 0;
 				}
 			})
 		.on("dblclick", id, function(e){

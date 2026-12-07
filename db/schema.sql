@@ -196,79 +196,6 @@ CREATE TABLE `assets` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `calendar_counters`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `calendar_counters` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `publisher_id` int(11) NOT NULL,
-  `counter` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `calendar_events`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `calendar_events` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `publisher_id` int(11) NOT NULL,
-  `magazine_id` int(11) NOT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
-  `start` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
-  `end` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `calendar_groups`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `calendar_groups` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) NOT NULL,
-  `publisher` int(11) NOT NULL,
-  `plannerView` int(11) NOT NULL DEFAULT 0,
-  `plannerModify` int(11) NOT NULL DEFAULT 0,
-  `dayShift` decimal(10,0) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `calendar_post`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `calendar_post` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `magazine_id` int(11) NOT NULL,
-  `salesDay` varchar(30) NOT NULL,
-  `printDay` varchar(30) NOT NULL,
-  `code` varchar(50) NOT NULL,
-  `specificName` varchar(255) NOT NULL,
-  `magCode` varchar(100) NOT NULL,
-  `publisher_id` int(11) NOT NULL,
-  `numofpages` varchar(10) NOT NULL DEFAULT '',
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `calendar_reminder`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `calendar_reminder` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `postID` int(11) NOT NULL,
-  `data` longtext NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `calendar_settings`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `calendar_settings` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `publisher_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `value` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_hungarian_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `comment_log`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -368,33 +295,6 @@ CREATE TABLE `filetransfer_log` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `flatplan_articletypes`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `flatplan_articletypes` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `pub_id` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `color` varchar(30) NOT NULL,
-  `time` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `flatplan_files`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `flatplan_files` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `userid` int(11) NOT NULL,
-  `pubid` int(11) NOT NULL,
-  `articlename` varchar(255) NOT NULL,
-  `date` int(11) NOT NULL,
-  `path` varchar(255) NOT NULL,
-  `filename` varchar(255) NOT NULL,
-  `origname` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `flatplan_handout`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -422,38 +322,6 @@ CREATE TABLE `flatplan_handout_hotlink` (
   `email` varchar(255) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `flatplan_planner`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `flatplan_planner` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `pub_id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `date` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `type` varchar(255) NOT NULL,
-  `pos` int(11) NOT NULL,
-  `ownColor` varchar(10) NOT NULL DEFAULT '',
-  `workerName` varchar(255) NOT NULL,
-  `workerID` int(11) NOT NULL,
-  `atype` int(11) NOT NULL,
-  `tspent` int(11) NOT NULL DEFAULT 0,
-  `remark` text NOT NULL,
-  `text` int(11) NOT NULL DEFAULT 0,
-  `have_text` int(11) NOT NULL DEFAULT 0,
-  `image` int(11) NOT NULL DEFAULT 0,
-  `have_image` int(11) NOT NULL DEFAULT 0,
-  `other` int(11) NOT NULL DEFAULT 0,
-  `have_other` int(11) NOT NULL DEFAULT 0,
-  `status` varchar(30) NOT NULL DEFAULT 'defined',
-  `template` varchar(100) NOT NULL DEFAULT '',
-  `position` varchar(100) NOT NULL DEFAULT '',
-  `mixed` int(11) NOT NULL DEFAULT 0,
-  `x` int(11) NOT NULL DEFAULT 0,
-  `y` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `handout_log`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -569,21 +437,6 @@ CREATE TABLE `magazines` (
   `preflight` varchar(10) NOT NULL DEFAULT 'Yes',
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM AUTO_INCREMENT=372 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `marquard_calendar`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `marquard_calendar` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `magazine_id` int(11) NOT NULL,
-  `release` varchar(255) NOT NULL DEFAULT '',
-  `designation` varchar(10) NOT NULL DEFAULT '',
-  `codeSeparator` varchar(5) NOT NULL DEFAULT '',
-  `customName` varchar(255) NOT NULL DEFAULT '',
-  `printOrder` varchar(255) NOT NULL DEFAULT '',
-  `salesDay` varchar(255) NOT NULL DEFAULT '',
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `package_info`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -767,17 +620,6 @@ CREATE TABLE `system_log` (
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM AUTO_INCREMENT=31266 DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `tasklist`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tasklist` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `pid` int(11) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `time` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `tracker_settings`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -876,10 +718,6 @@ CREATE TABLE `user_groups` (
   `accounts_modAdhoc` int(11) NOT NULL DEFAULT 0,
   `accounts_delAdhoc` int(11) NOT NULL DEFAULT 0,
   `sendHotlink` int(11) NOT NULL DEFAULT 0,
-  `accounts_addPlannerGroup` int(11) NOT NULL DEFAULT 0,
-  `accounts_removePlannerGroup` int(11) NOT NULL DEFAULT 0,
-  `calendar_realdates` int(11) NOT NULL DEFAULT 0,
-  `task_lists` int(11) NOT NULL DEFAULT 0,
   `handouts` int(11) NOT NULL DEFAULT 0,
   `accounts_userStat` int(11) NOT NULL DEFAULT 0,
   `accounts_findAccount` int(11) NOT NULL DEFAULT 0,

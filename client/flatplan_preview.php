@@ -72,7 +72,7 @@ if( $hybridFP ) {
 	}
 
 // Resize and Auto workflows have no page-approval capability (same gate
-// menu.php already uses to hide the Flatplan/Pages/Planner nav links for
+// menu.php already uses to hide the Flatplan/Pages nav links for
 // them) - build a magazine-code -> Workflow lookup once here so the job
 // switcher dropdown below can skip them too.
 $workflowByCode = array();

@@ -1597,6 +1597,17 @@ systematic comparison. Treat it as a sanity check, never as sufficient by itself
   the job info page (`client/timeline.php`, saved via `issueManagementAjax.php?op=saveMemo`,
   Colorcom/publisher-6 only). Applied live on production (`nyomadake_intra`, trk.colorcom.hu)
   the same day via `ALTER TABLE publications ADD COLUMN memo TEXT NULL DEFAULT NULL`.
+- **Planner removed** — 2026-12-07, `db/migrations/20261207_remove_planner.sql`, applied live on
+  production the same day (backup `/root/planner-removal-20261207.sql`). Dropped the calendar
+  Planner tables (`calendar_post`, `calendar_events`, `calendar_holidays`, `calendar_groups`,
+  `calendar_settings`, `calendar_counters`, `calendar_reminder`, `marquard_calendar`, `tasklist`),
+  the old Flatplan article-planner tables (`flatplan_planner`, `flatplan_articletypes`,
+  `flatplan_files`) and `user_groups.accounts_addPlannerGroup` / `accounts_removePlannerGroup` /
+  `calendar_realdates` / `task_lists`. **Kept on purpose:** `accounts.calendarGroup`,
+  `accounts.showDays`, `accounts.plannerpub`, `magazines.calendarGroup` — unused now, but both
+  tables are read with `SELECT *` and indexed by position (`$user[0][37]` …), so dropping a
+  middle column would shift every later index. Drop them only after those reads use named keys.
+  `article_colors` (the article-planner tile palette) also still exists and has no reader left.
 
 Before cutover: run an actual schema diff (`mariadb-dump --no-data` from production vs. this
 repo's `db/schema.sql`, or equivalent) and reconcile every difference deliberately — don't

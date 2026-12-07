@@ -104,7 +104,7 @@ if( !empty( $_POST["selectedFiles"] ) ) {
 		</div>
 		<div id="menuLine">
 			<ul class="nav">
-				<li class="planner"><a href="#">Letöltés</a></li>
+				<li class="navitem"><a href="#">Letöltés</a></li>
 			</ul>
 		</div>
 		

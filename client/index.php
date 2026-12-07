@@ -76,7 +76,6 @@ include_once('../engine/xml_handler.php');
 </head>
 <body>
 	
-<iframe id="fupload" name="fupload" src="fupload.php" frameborder="0" style="visibility: hidden; height: 0px; position: fixed;"></iframe>
 <iframe id="main" name="main" src="index2.php?<?= $_SERVER["QUERY_STRING"] ?>" frameborder="0" style="padding: 0; margin: 0; height:100vh; width:100vw;"></iframe>
 
 </body>

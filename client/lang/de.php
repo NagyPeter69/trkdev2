@@ -10,10 +10,6 @@
 				"Insert" => "Anhang",
 				),
 
-			"calendar" => array(
-				"orderModify" => "Order Modify",
-				"orderRemove" => "Order Remove",
-				),
 				
 			"standard" => array(
 					"cancel" => 'Cancel',
@@ -212,7 +208,6 @@
 						"Deadline" => 'Deadline',
 						),
 			"menu" => array (
-						"planner" => 'Planner',
 						"start_page" => 'Dashboard',
 						"publications" => 'Publications',
 						"advertisement" => 'Adverts',
@@ -228,8 +223,6 @@
 						"accounts_modifyMember" => 'Modify User',
 						"accounts_removeMember" => 'Remove User',
 						"accounts_addGroup" => 'Add Group',
-						"accounts_addPlannerGroup" => 'Add Planner Group',
-						"accounts_removePlannerGroup" => 'Remove Planner Group',
 						"accounts_modifyGroup" => 'Modify Group',
 						"accounts_removeGroup" => 'Remove Group',
 						"accounts_addAdhoc" => 'Add Ad-Hoc User',
@@ -589,8 +582,6 @@
 					"force_uploaded" => 'Forced – Uploaded',
 					),
 			"user_groups" => array (
-							"plannerView" => 'View Planner',
-							"plannerModify" => 'Modify Planner',
 							"ad_view" => 'See available New Advertisements',
 							"ad_send" => 'Check new Advertisements',
 							"ad_upload" => 'Upload Ads to Flatplan',
@@ -649,8 +640,6 @@
 							"jobs_ftp" => 'Job FTP Management',
 							"sys_log" => 'System Log',
 							"sendHotlink" => 'Send Hotlinks',
-							"calendar_realdates" => 'See real dates',
-							"task_lists" => 'See task lists',
 							),
 
 			"hotlinks" => array (

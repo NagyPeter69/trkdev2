@@ -57,10 +57,7 @@ if (!$rights["sys_log"] ) {
 						"resultAD" => 'Ad check result',
 						"stoppedIssue" => 'Issue stopped',
 						"updatePage" => 'New page revision',
-						"uploadAD" => 'Ad uploaded to Flatplan',
-						"addtocalendar" => 'Added to calendar',
-						"modifycalendar" => 'Modified calendar',
-						"removedfromcalendar" => 'Removed from calendar'
+						"uploadAD" => 'Ad uploaded to Flatplan'
 						);
 
 					$command = array();

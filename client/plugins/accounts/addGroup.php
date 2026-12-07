@@ -223,7 +223,7 @@
 					<div class="rightsTitle">Publication Administration</div>
 					<table class='panelTable' id='job_names' cellspacing='0' cellpadding='0'>
 					<?
-						$a = array( "magazine_add", "magazine_settings", "magazine_delete", "calendar_realdates", "task_lists" );
+						$a = array( "magazine_add", "magazine_settings", "magazine_delete" );
 						$rows = ceil( count($a) / 2 );
 						
 						$x = 0;

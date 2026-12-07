@@ -123,7 +123,7 @@ foreach( $wfXpath as $wfTemp ) {
 $hybridFP = ( (string) $wfXml->Item[$wfI]->Workflow == "Hybrid" );
 
 // Resize and Auto workflows have no page-approval capability (same gate
-// menu.php already uses to hide the Flatplan/Pages/Planner nav links for
+// menu.php already uses to hide the Flatplan/Pages nav links for
 // them) - build a magazine-code -> Workflow lookup once here so the job
 // switcher dropdown below can skip them too. A SuperUser can still land on
 // this page directly for such a job (menu.php's gate is nav-link-only, not
@@ -909,56 +909,6 @@ $(document).on( 'mouseleave', '.preflightError', function( e ) {
 	if( $preflightTooltip ) $preflightTooltip.hide();
 	});
 
-function fpfiledownload( id ) {
-	window.open( "filedownload.php?type=fp&id="+id );
-	}
-	
-function loadUploadedFiles( plannerID ) {
-	$.ajax	({
-		url:"engine/fileupload.php?op=loaduploadedfiles&plannerid="+plannerID,
-		type: "GET",
-		dataType: 'json',
-		success:function( data ) {
-			$("#fileupload_uploaded").html( data );
-			}
-		});	
-	}
-	
-function currentFile() {
-	window.parent.frames[0].fileVal = $("#afile").val().split('\\').pop();
-	
-	$("#currentFileName").html( window.parent.frames[0].fileVal );
-	if( window.parent.frames[0].fileVal == "" ) {
-		$("#targetfile").css("display", "none");
-		}
-	else {
-		$("#targetfile").css("display", "inline-block");
-		}
-	}
-
-if( window.parent.frames[0] && window.parent.frames[0].activeFUpload ) {
-	$("#select-file").hide(0);
-	
-	$("#selected-file").html( "Uploading file: "+window.parent.frames[0].fileVal );
-	$("#selected-file").show(0);
-	
-	$(".fp-up-box").css("visibility", "visible");
-	$(".fup-bar").css( "width", window.parent.frames[0].FUPercent+"%");
-    $(".fup-percent").html( window.parent.frames[0].FUPercent+"%");
-	showAssets( window.parent.frames[0].currentPlannerPubID, window.parent.frames[0].currentPlannerID );
-	}
-	
-function loadArticles() {
-	$.ajax	({
-		url:"engine/flatplan_ajax.php?op=loadarticles&id=<?= $_GET["id"] ?>",
-		type: "GET",
-		dataType: 'json',
-		success:function( data ) {
-			$("#articleList").html( data );
-			}
-		});
-	}
-	
 var pubLength = parseInt( "<?= $pub[0][6] ?>" );
 function rebuildManageBox( value ) {
 	switch( value ) {
@@ -1605,49 +1555,6 @@ function dropUploadFailed() {
 	setTimeout( function() { $overlay.hide( 0 ); }, 4000 );
 	}
 
-function plannerContextMenu( info, menu ) {
-	var cbox = new Array();
-	
-	$("#"+currentplace+" input[type='checkbox'][name='pageSelector[]']:checked").each(function(){
-		cbox.push( $(this).val() );
-		}); 
-	
-	if( window.parent.frames[0] && window.parent.frames[0].activeFUpload ) {
-		pubID = window.parent.frames[0].currentPlannerPubID;
-		}
-
-	else if( window.parent.frames[0] ) {
-		window.parent.frames[0].currentPlannerPubID = pubID;
-		}
-	
-	$.ajax	({
-		url:"engine/menuAjax.php?op=loadmenu&menu="+menu+"&data="+info+"&pubid=<?= $pub[0][0] ?>",
-		type: "POST",
-		data: {pageselector: cbox },
-		dataType: 'json',
-		success:function( data ) {
-			window.parent.frames[0].currentArticle = data[1];
-			var pos = {
-				"left": $("#logoMenu").css("left"),
-				"top": $("#logoMenu").css("top")
-				};			
-
-			jQuery('<div/>', {
-				id: menu,
-				class: "settingsPanel floatMenu_noclose",
-				style: "left: "+pos.left+"; top: "+pos.top+";"
-			}).appendTo( "body" );
-			if( pos.right != undefined ) {
-				$("#"+menu).css("right", pos.right );
-				}
-				
-			$("#"+menu).html( data[0] );
-			setDivCenter( menu );
-			$("#"+menu).show(200);
-			}
-		});
-	}
-
 function sendProof( type ) {
 	var cbox = new Array();
 	var state = new Array();
@@ -1749,9 +1656,6 @@ $("#fp_holder, #fp_holder2").scroll(function() {
 
 $(".custom-menu li").click(function(){
     switch($(this).attr("data-action")) {
-	    case "plan-add": plannerContextMenu('create', 'planner_modify'); break;
-	    case "plan-remove": plannerContextMenu('remove', 'planner_remove'); break;
-	    case "plan-modify": plannerContextMenu('modify', 'planner_modify'); break;
         case "first": myContextMenu('one'); break;
         case "second": myContextMenu('multi'); break;
         case "third": myContextMenu('jpg'); break;
@@ -1764,6 +1668,5 @@ $(".custom-menu li").click(function(){
      $(".custom-menu").fadeOut(100);
  	});
 
-function plannerAddCheck() {} 
  	
 </script>

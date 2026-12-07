@@ -43,14 +43,6 @@ $single = true;
 $entries = null;
 $zipName = null;
 
-if( $_GET["type"] == "fp" ) {
-	$file = sql_aget( "flatplan_files", "id='".$_GET["id"]."'", "*" );
-
-	$origname = $file[0]["origname"];
-	$path = $file[0]["path"];
-	$name = $file[0]["filename"];
-	}
-
 if( $_GET["type"] == "preflight" ) {
 	$pageInfo = sql_aget( "pageinfo", "id='".$_GET["id"]."'", "*" );
 

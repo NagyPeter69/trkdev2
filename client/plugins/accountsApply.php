@@ -335,42 +335,6 @@ Colorcom Media<br>
 		$result = array( $error );
 		}
 
-	if( $_GET["sub"] == "addPlannerGroup" ) {
-		$error = array();
-		error_log( "itten" );
-		if( $_POST[ "name" ] == "" ) {
-			$error[] = "name";
-			}
-		else {
-			$names = array();
-			$values = array();
-			foreach( $_POST as $key => $value ) {
-				$names[] = $key;
-				$values[] = $value;
-				}	
-				
-			$group = sql_get( 'calendar_groups', 'name="'.$_POST['name'].'"', 'id' );
-			if( $group[0][0] == '' ) {
-				sql_add( 'calendar_groups', $names, $values );
-				}
-			else {
-				$error[] = "name";
-				}
-			}
-		
-		$result = array( $error );
-		}
-	
-	if( $_GET["sub"] == "removePlannerGroup" ) {
-		$error = array();
-		
-		if( $_POST['account_remove'] != "" ) {
-			sql_delete( "calendar_groups", "id='".$_POST['account_remove']."'" );
-			}
-		
-		$result = array( $error );
-		}
-		
 	print json_encode( $result );
 	
 ?>

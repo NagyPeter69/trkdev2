@@ -68,11 +68,6 @@
 	display: none;
 	}
 
-#planner-line {
-	height: 50px;
-	width: 100%;
-	background-color: #757575;
-	}
 
 #pasteboard_box {
 	position: relative;
@@ -86,27 +81,7 @@
 	background: #58e5f5 !important;
 	}
 
-.plannerDropLineBox {
-	z-index: 200;
-	position: absolute;
-	width: 40px;
-	position: absolute;
-	height: 118px;
-	display: none;
-	}
 
-.plannerDropLine {
-	z-index: 200;
-	box-shadow: 0px 0px 3px 2px rgba(97,237,255,1);
-	background-color: #58e5f5;
-	display: inline-block;
-	float: left;
-	height: 115px;
-	width: 1px;
-	position: relative;
-	display: none;
-	
-	}
 
 .box__file,
 .box__button {
@@ -536,7 +511,7 @@ body i {
 	}
 	
 @media all and (orientation:portrait) {
-	.planner {
+	.navitem {
 		display: none;
 		}
 	}

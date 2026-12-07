@@ -578,7 +578,7 @@
 			$txt .= "<td colspan='2'>";
 				$txt .= "<div class='rightsTitle'>Publication Administration</div>";
 				$txt .= "<table class='panelTable' id='job_names' cellspacing='0' cellpadding='0'>";
-					$a = array( "magazine_add", "magazine_settings", "magazine_delete", "calendar_realdates", "task_lists" );
+					$a = array( "magazine_add", "magazine_settings", "magazine_delete" );
 					$rows = ceil( count($a) / 2 );
 					
 					$x = 0;
@@ -787,7 +787,7 @@
 			
 		$sub = array(
 				"ftp" => array(	"create", "modify", "delete" ),
-				"accounts" => array( "addMember", "modifyMember", "removeMember", "userStat", "findAccount", "addGroup", "modifyGroup", "removeGroup", "addPlannerGroup", "removePlannerGroup", "addAdhoc", "modAdhoc", "delAdhoc" ),
+				"accounts" => array( "addMember", "modifyMember", "removeMember", "userStat", "findAccount", "addGroup", "modifyGroup", "removeGroup", "addAdhoc", "modAdhoc", "delAdhoc" ),
 				"client" => array( "create", "modify", "delete" )
 				);
 
@@ -861,7 +861,7 @@
 					
 				case 'accounts':
 					$onclick = "toggleDiv( '".$main[ $i ]."_sub' )";
-					if( $rights['accounts_removePlannerGroup'] or $rights['accounts_addPlannerGroup'] or $rights['accounts_addMember'] or $rights['accounts_modifyMember'] or $rights['accounts_removeMember'] or $rights['accounts_addGroup'] or $rights['accounts_modifyGroup'] or $rights['accounts_removeGroup'] ) {
+					if( $rights['accounts_addMember'] or $rights['accounts_modifyMember'] or $rights['accounts_removeMember'] or $rights['accounts_addGroup'] or $rights['accounts_modifyGroup'] or $rights['accounts_removeGroup'] ) {
 						$show = true;
 						}
 					break;

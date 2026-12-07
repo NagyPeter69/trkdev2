@@ -83,11 +83,6 @@
 
 		deletePublicationParts( $pubId );
 
-		// flatplan_articletypes was never wired into this cleanup at all -
-		// confirmed 28 orphaned rows via the 2026-08-02 audit (publications
-		// table was empty, every one of those pub_ids was already gone).
-		sql_delete( 'flatplan_articletypes', "pub_id='".$pubId."'" );
-
 		$packs = sql_get( 'packages', 'publication_id="'.$pubId.'"', '*' );
 		for( $i = 0; $i < count( $packs ); $i++ ) {
 			sql_delete( 'package_info', 'package_id="'.$packs[$i][0].'"' );
@@ -126,17 +121,6 @@
 
 		sql_delete( 'pageinfo', 'issue="'.$issueCode.'" AND code="'.$magazineCode.'"' );
 		sql_delete( 'comments', "pub_id='".$pubId."'" );
-
-		// Planner-uploaded files - unlink the actual files before dropping rows.
-		$files = sql_aget( 'flatplan_files', "pubid='".$pubId."'", "*" );
-		for( $i = 0; $i < count( $files ); $i++ ) {
-			if( !empty( $files[$i]["path"] ) && !empty( $files[$i]["filename"] ) ) {
-				@unlink( $files[$i]["path"]."/".$files[$i]["filename"] );
-				}
-			}
-		sql_delete( 'flatplan_files', "pubid='".$pubId."'" );
-
-		sql_delete( 'flatplan_planner', "pub_id='".$pubId."'" );
 
 		$handouts = sql_aget( 'flatplan_handout', "pub_id='".$pubId."'", "*" );
 		for( $i = 0; $i < count( $handouts ); $i++ ) {

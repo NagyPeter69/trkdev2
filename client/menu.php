@@ -6,7 +6,7 @@
 		if( $user[0][4] != 0 ) {
 			if( empty( $user[0][11] ) ) {
 				// No publications to pick from (e.g. a client whose jobs were all
-				// deleted but who still uses the Planner): leave actual empty.
+				// deleted): leave actual empty.
 				// Writing it anyway stored "_", which is non-empty and so
 				// brought back Flatplan/Pages menu items pointing at no job.
 				$pubs = getShortPubs( $user[0] );
@@ -51,7 +51,7 @@
 				}
 
 			// Resize and Auto workflows have no PDF approval, so Flatplan/
-			// Pages/Planner (all of which revolve around page approval) are
+			// Pages (all of which revolve around page approval) are
 			// hidden for them. SuperUser (group 2) is exempt from this and
 			// every other publication-based gate - they see every menu item
 			// regardless of the current publication's workflow.
@@ -88,7 +88,7 @@
 			$showFlatplanLinks = ( $user[0][11] != '' && ( !$noApprovalWorkflow || $fpLinkId != "" ) );
 
 			if( 0 ) {
-				echo "<li class='planner'><a href='#'>Upload</a></li>";
+				echo "<li class='navitem'><a href='#'>Upload</a></li>";
 				}
 			else {
 				echo "<li class='"; if( $_GET['page'] == 'create_magazine' or $_GET['page'] == 'publication' ) { echo 'selected'; } echo "'><a href='?page=create_magazine'>".( isMobile() ? "Pubs" : $lang['menu']['publications'] )."</a></li>";
@@ -113,23 +113,10 @@
 				$tr = checkTransferRight( $user[0][0], "" );
 					
 				if( $tr["up"] ) {
-					echo "<li class='planner "; if( $_GET['page'] == 'filetransfer' ) { echo 'selected'; } echo "'><a href='?page=filetransfer&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['upload']."</a></li>";
+					echo "<li class='navitem "; if( $_GET['page'] == 'filetransfer' ) { echo 'selected'; } echo "'><a href='?page=filetransfer&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['upload']."</a></li>";
 					}
 						
-				if( !empty( $tr ) && in_array( $user[0][4], $showToPlanner ?? array() ) ) {
-					
-					
-					/*
-					if( $tr["down"] ) {
-						echo "<li class='planner "; if( $_GET['page'] == 'filetransfer_view' ) { echo 'selected'; } echo "'><a href='?page=filetransfer_view&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['download']."</a></li>";
-						}
-					*/
-					}
-					
-				echo "<li class='planner "; if( $_GET['page'] == 'assets' ) { echo 'selected'; } echo "'><a href='?page=assets'>".$lang['menu']['download']."</a></li>";
-				if( !$noApprovalWorkflow ) {
-					echo "<li class='planner "; if( $_GET['page'] == 'flatplan_planner' ) { echo 'selected'; } echo "'><a href='?page=flatplan_planner'>".$lang['menu']['planner']."</a></li>";
-					}
+				echo "<li class='navitem "; if( $_GET['page'] == 'assets' ) { echo 'selected'; } echo "'><a href='?page=assets'>".$lang['menu']['download']."</a></li>";
 				//echo "<li><div style='height: 15px; margin-top: 19px; float: left; width:2px; background: rgb( 200, 200, 200 );'>&nbsp;</div></li>";
 				//echo "<li class='"; if( $_GET['page'] == 'ad_hoc' ) { echo 'selected'; } echo "'><a href='?page=ad_hoc'>".$lang['menu']['direct']."</a></li>";
 				}
@@ -165,20 +152,20 @@
 								
 				$tr = checkTransferRight( $user[0][0], "" );
 				if( $tr["up"] ) {
-					echo "<li class='planner "; if( $_GET['page'] == 'filetransfer' ) { echo 'selected'; } echo "'><a href='?page=filetransfer&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['upload']."</a></li>";
+					echo "<li class='navitem "; if( $_GET['page'] == 'filetransfer' ) { echo 'selected'; } echo "'><a href='?page=filetransfer&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['upload']."</a></li>";
 					}
 
-				echo "<li class='planner "; if( $_GET['page'] == 'assets' ) { echo 'selected'; } echo "'><a href='?page=assets'>".$lang['menu']['download']."</a></li>";			
+				echo "<li class='navitem "; if( $_GET['page'] == 'assets' ) { echo 'selected'; } echo "'><a href='?page=assets'>".$lang['menu']['download']."</a></li>";			
 				}
 			else {
 				//echo "<li class='"; if( $_GET['page'] == 'create_magazine' or $_GET['page'] == 'publication' ) { echo 'selected'; } echo "'><a href='?page=create_magazine'>".( isMobile() ? "Pubs" : $lang['menu']['publications'] )."</a></li>";
 								
 				$tr = checkTransferRight( $user[0][0], "" );
 				if( $tr["up"] ) {
-					echo "<li class='planner "; if( $_GET['page'] == 'filetransfer' ) { echo 'selected'; } echo "'><a href='?page=filetransfer&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['upload']."</a></li>";
+					echo "<li class='navitem "; if( $_GET['page'] == 'filetransfer' ) { echo 'selected'; } echo "'><a href='?page=filetransfer&id=".$tr["id"]."&type=".$tr["type"]."'>".$lang['menu']['upload']."</a></li>";
 					}
 
-				echo "<li class='planner "; if( $_GET['page'] == 'assets' ) { echo 'selected'; } echo "'><a href='?page=assets'>".$lang['menu']['download']."</a></li>";						
+				echo "<li class='navitem "; if( $_GET['page'] == 'assets' ) { echo 'selected'; } echo "'><a href='?page=assets'>".$lang['menu']['download']."</a></li>";						
 				}
 			}
 		}

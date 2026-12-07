@@ -71,9 +71,6 @@ if( $result == "success" ) {
 		// ever cleaned up here, at whole-magazine deletion.
 		sql_delete( 'ad_sizes', "magazine_id='".$mag[0][0]."'" );
 		sql_delete( 'parts', "mag_id='".$mag[0][0]."'" );
-		sql_delete( 'calendar_events', "magazine_id='".$mag[0][0]."'" );
-		sql_delete( 'calendar_post', "magazine_id='".$mag[0][0]."'" );
-		sql_delete( 'marquard_calendar', "magazine_id='".$mag[0][0]."'" );
 
 		$names = array( 'user', 'action', 'publisher', 'magazine', 'issue', 'target', 'date', 'status' );
 		$values = array( $user, 'deleteMagazine', $mag[0][2], $mag[0][2], '', '', time(), '' );

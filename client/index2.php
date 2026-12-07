@@ -208,7 +208,7 @@ if( isset( $_SESSION['intra_user'] ) ) {
 	// only a password login redirected to it. Honour it here too, for the
 	// non-default choices settings.php offers.
 	if( !empty( $user[0][0] ) && empty( $_GET ) && $_SERVER['REQUEST_METHOD'] === 'GET'
-		&& in_array( $user[0][9], array( 'advertisement', 'flatplan_planner' ), true ) ) {
+		&& in_array( $user[0][9], array( 'advertisement' ), true ) ) {
 		header( 'Location: ?page='.$user[0][9] );
 		exit;
 		}
@@ -382,25 +382,6 @@ else $background = "#103d8b";
 				echo "Client:";
 			echo "</div>";
 			}
-		?>
-		
-		<?php
-		if( $_GET["page"] == "design_wideview" ) {
-			echo "<div style='float: right; margin-top: 10px; margin-right: 19px;'>";
-				echo '<select style="margin-left: -1px;" onchange="Redirect( $(this).val() )">';
-					$pubs = getShortPubs( $user[0] );
-		
-					for( $i = 0; $i < count( $pubs ); $i++ ) {
-						$magazine = sql_get( 'magazines', 'id="'.$pubs[$i][2].'"', 'code' );
-						
-						echo "<option value='".$pubs[$i][0]."_".$firstPage[0][0]."_".$firstPage[0][1]."' ";
-							if( $_GET['code'] == $pubs[$i][10] && $_GET['id'] == $pubs[$i][0] )
-								echo "selected";
-						echo ">".$magazine[0][0]." ".$pubs[$i][10]."</option>";
-						}
-				echo "</select>";
-			echo "</div>";			
-			}			
 		?>
 		
 	</div>
@@ -587,58 +568,6 @@ function menuApply( menu, sub, parent ) {
 			});		
 		}
 	
-	else if( menu == "flatplan" && sub == "worker" ) {
-		$.ajax	({
-			url:"plugins/"+menu+"Apply.php?sub="+sub,
-			type: "POST",
-			data: $("#subForm2").serialize(),
-			dataType: 'json',
-			success:function( data ) {		
-				loadArticles();
-				
-				if( data[0] == "" ) {
-					$("#"+menu+"_"+sub).hide(200, function(){
-						$(this).remove();
-						});
-					}				
-				}
-			});
-		}
-
-	else if( menu == "flatplan" &&  sub == "articletypes" ) {
-		if( parent == "close" ) {
-			$("#"+menu+"_"+sub).hide(200, function(){
-				$(this).remove();
-				});
-			}
-		else {
-			$.ajax	({
-				url:"plugins/"+menu+"Apply.php?sub="+sub,
-				type: "POST",
-				data: $("#subForm2").serialize(),
-				dataType: 'json',
-				success:function( data ) {		
-					if( data[0][0] == false ) {
-						alert( data[0][1] );
-						}
-					else if( data[0].length > 0 ) {
-						for( var i = 0; i < data[0].length; i++ ) {
-							$("#"+data[0][i]).css("background", "#D14550" );
-							}
-						}
-					else {
-						$("#articleTime").val(15);
-						$("#name").val("");
-						$("#new_color").css("background","#000000");
-						}
-					
-					loadTypes();	
-					loadArticles();							
-					}
-				});
-			}
-		}
-	
 	else {
 		console.log( $("#subForm").serialize() );
 		$.ajax	({
@@ -651,17 +580,6 @@ function menuApply( menu, sub, parent ) {
 					alert( data[0][1] );
 					}
 					
-				else if( sub == "worker" ) {
-					loadArticles();
-					}
-					
-				else if( parent == "calendar" ) {
-					$("#"+menu+"_"+sub).hide(200, function(){
-						$(this).remove();
-						});
-					loadCalendar( year );
-					}
-				
 				else if( data[0][0] == true ) {
 					$("#"+menu+"_"+sub).hide(200, function(){
 						$(this).remove();
@@ -704,10 +622,6 @@ function menuApply( menu, sub, parent ) {
 					// without this the freshly created job is invisible
 					// until the user manually reloads.
 					location.reload();
-					}
-
-				if( menu == "mwcalendar" ) {
-					loadCalendar( year );
 					}
 				}
 			});
@@ -765,7 +679,7 @@ function settingsPanel( menu, parent, info ) {
 		dataType: 'json',
 		success:function( data ) {
 			if( data != "" && data != undefined && data != null ) {
-				if( parent == undefined || parent == "calendar" ) {
+				if( parent == undefined ) {
 					var pos = {
 						"left": $("#logoMenu").css("left"),
 						"top": $("#logoMenu").css("top")
@@ -813,18 +727,16 @@ function settingsPanel( menu, parent, info ) {
 					$('div.ui-datepicker').css({ fontSize: '12px' });
 					}
 				
-				if( menu != "mwcalendar_specdates" ) {
-					$(function() {	
-						$('.datepicker').datetimepicker({
-							dateFormat: 'yy-mm-dd',
-							separator: ' ',
-							timeFormat: "HH:mm",
-							stepHour: 1,
-							stepMinute: 1,
-							hour: 16
-							});
+				$(function() {	
+					$('.datepicker').datetimepicker({
+						dateFormat: 'yy-mm-dd',
+						separator: ' ',
+						timeFormat: "HH:mm",
+						stepHour: 1,
+						stepMinute: 1,
+						hour: 16
 						});
-					}
+					});
 									
 				$( "#"+menu ).draggable({ cursor: "move" });
 				}
