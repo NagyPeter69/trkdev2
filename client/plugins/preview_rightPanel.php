@@ -1307,7 +1307,11 @@ function placeBox( force, source, from ) {
 					}
 				}
 			}		
-		}, 100 ); 
+		// 100 ms for zoom/pan callers (unchanged - their timing is tied to
+		// the mouseup/slider handlers). A navigation (page turn, box or
+		// single/pair switch, all from=='changePic' via reloadBG()) has
+		// nothing to wait for here: the new image is already decoded.
+		}, ( from == 'changePic' ? 0 : 100 ) ); 
 	}
 
 function reloadBG( switchTo, from ) {
@@ -1341,7 +1345,7 @@ function reloadBG( switchTo, from ) {
 	if( nopages == false ) {
 	console.log( "engine/flatplan_reloadbg.php?op=reloadbg&intra_user=<?= $_SESSION['intra_user'] ?>&tag="+tag+"&zoom="+zoom+"&clk="+clk+"&id="+pub+"&pack_id="+pack_id+"&p="+page+"&alter="+PageType+"&part="+$('#part').val()+"&pageNumbering=<?= $pn ?>&pdfstand=<?= $pdfstand ?>" );
 	$.ajax	({
-		url:"engine/flatplan_reloadbg.php?op=reloadbg&intra_user=<?= $_SESSION['intra_user'] ?>&tag="+tag+"&zoom="+zoom+"&clk="+clk+"&id="+pub+"&pack_id="+pack_id+"&p="+page+"&alter="+PageType+"&part="+$('#part').val()+"&pageNumbering=<?= $pn ?>&pdfstand=<?= $pdfstand ?>",
+		url:"engine/flatplan_reloadbg.php?op=reloadbg&intra_user=<?= $_SESSION['intra_user'] ?>&tag="+tag+"&zoom="+zoom+"&clk="+clk+"&id="+pub+"&pack_id="+pack_id+"&p="+page+"&alter="+PageType+"&part="+$('#part').val()+"&pageNumbering=<?= $pn ?>&pdfstand=<?= $pdfstand ?>&fpver="+encodeURIComponent( opt ),
 		type: "POST",
 		data: { colors: colors, switchTo: switchTo, from: from },
 		dataType: 'json',
@@ -1359,7 +1363,18 @@ function reloadBG( switchTo, from ) {
 			disableZoom = false;
 			if( typeof remarksViewReady == "function" ) remarksViewReady();
 			},
-		success:function( data ) {
+		// changePic()/toggleTool() now send this request while .pagePreview
+		// is still fading out (the 200 ms fade used to run first, then the
+		// request). promise() resolves once that fade (if any) has ended, so
+		// the new page is never swapped in under a half-faded old one;
+		// without a running fade it resolves at once.
+		success:function( response ) {
+			$(".pagePreview").promise().done( function() { reloadBGLoaded( response ); } );
+			}
+		});
+		}
+
+	function reloadBGLoaded( data ) {
 			if( data[0] != "error" ) {
 				console.log( data );
 				
@@ -1648,14 +1663,30 @@ function reloadBG( switchTo, from ) {
 				// happens to land. The reveal (hideFooterControls()'s gate)
 				// happens once this status is in AND rendering() has the
 				// fast preview up - it never repositions.
-				applyPageStatus( function() {
+				// data[20] (engine/page_status.php) carries that status
+				// already; applyPageStatus() is only the fallback for a
+				// response without it.
+				if( $.isArray( data[20] ) ) {
+					writePageStatus( data[20] );
 					centerToolbar();
 					footerStatusApplied( footerNavGen );
-					});
+					}
+				else {
+					applyPageStatus( function() {
+						centerToolbar();
+						footerStatusApplied( footerNavGen );
+						});
+					}
 				footerArmPreview( footerNavGen );
 
-				setTimeout( function(){
-					placeBox('force', '', from ); }, 50 );
+				// Was a fixed 50 ms timer: start as soon as the fast preview
+				// image is decoded, so rendering()'s fadeIn shows a painted
+				// image rather than an empty box (decode() rejects on an
+				// empty/broken src - go ahead anyway).
+				var bgImg = document.getElementById( "backgroundImage" );
+				var goPlace = function() { placeBox( 'force', '', from ); };
+				if( bgImg && bgImg.decode ) bgImg.decode().then( goPlace, goPlace );
+				else setTimeout( goPlace, 0 );
 				}
 			else {
 				$("#renderCounter").val( ( parseInt( $("#renderCounter").val() )-1 ) ).trigger("onchange");
@@ -1666,8 +1697,6 @@ function reloadBG( switchTo, from ) {
 				// the nav guard, so it silently blocked every click after it.
 				disableZoom = false;
 				}
-			}
-		});
 		}
 	}
 
@@ -2500,11 +2529,16 @@ function toggleTool( tool ) {
 		placeBox('force', 'roll', source );
 		}
 	else {	
-		$('.pagePreview').fadeOut( 200,function(){
+		// The setting is saved (and reloadBG() started) while the page fades
+		// out, not after the 200 ms fade; reloadBG()'s success waits for the
+		// fade to end before showing the new layout.
+		$('.pagePreview').fadeOut( 200, function(){
 			$("#renderedIMG1").hide( 0 ).attr('src', '' );
 			$("#renderedIMG2").hide( 0 ).attr('src', '' );
 			$("#renderedSRC1").attr('src', '' );
-			$("#renderedSRC2").attr('src', '' );	
+			$("#renderedSRC2").attr('src', '' );
+			});
+		(function(){
 			var data = "";
 			
 			if( mobile ) {
@@ -2564,7 +2598,7 @@ function toggleTool( tool ) {
 						}
 					}
 				});
-			});
+			})();
 		}
 	}
 

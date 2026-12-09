@@ -12,6 +12,7 @@ include_once( 'switchAPI.php' );
 include_once('../lang/en.php');
 
 include_once( '../../engine/xml_handler.php' );
+include_once( __DIR__.'/page_status.php' );
 
 if( $_GET["part"] == "undefined" ) {
 	$_GET["part"] = "";
@@ -883,7 +884,14 @@ if( $_GET['op'] == 'reloadbg' ) {
 	// to be loaded first.
 	$remarkGeom = remarkGeometry( $pinfoRows, $file, $trim, $user[0][15] );
 
-	$result = array( $imgData, $newsize, $cbox, $file, $pageID, $text, implode( "-", $numb ), array( $prev_link, $next_link ), $fpPages, $sizes['Top'], $dcolors, $trim, $ver, $dtitles, $bleed, $crop, $colorStdNames, $preflightErr, $pid, $remarkGeom );
+	// data[20]: the footer approve/reject HTML per displayed page - exactly
+	// what flatplan_ajax.php's refreshPageStatus op returns (same helper, in
+	// the viewer's own language), so a page turn needs no second request for
+	// it. Only when the client sends its stage tab (fpver = `opt`); otherwise
+	// null and the client falls back to applyPageStatus().
+	$footerStatus = isset( $_GET['fpver'] ) ? trkPageStatusHtml( $pageID, $_GET['fpver'], trkUserLangFile( $user ?? array() ) ) : null;
+
+	$result = array( $imgData, $newsize, $cbox, $file, $pageID, $text, implode( "-", $numb ), array( $prev_link, $next_link ), $fpPages, $sizes['Top'], $dcolors, $trim, $ver, $dtitles, $bleed, $crop, $colorStdNames, $preflightErr, $pid, $remarkGeom, $footerStatus );
 	}
 	
 if( $_GET['op'] == 'getFirstPage' ) {

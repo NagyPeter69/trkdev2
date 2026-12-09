@@ -1641,46 +1641,55 @@ function applyPageStatus( onComplete ) {
 				if( typeof onComplete === "function" ) onComplete( false );
 				return;
 				}
-			var statusChanged = false;
-			for( var i = 0; i < pageID.length; i++ ) {
-				if( data[i] != statusText[i] ) {
-					statusText[i] = data[i];
-					$( ".status"+(i+1) ).html( data[i] );
-					statusChanged = true;
-					}
-				}
-			if( i < 2 ) {
-				$( ".status2" ).html( '' );
-				}
-			$("#pstatus>div>img").mouseenter(function(e) {
-				var id = $(this).parent().attr("id");
-				var search = id.indexOf("_hover");
-				if( search == -1 ) {
-					$("#"+id).fadeOut(1);
-					$("#"+id+"_hover").fadeIn(1);
-					}
-				else {
-					$("#"+id).fadeIn(1);
-					$("#"+id+"_hover").fadeOut(1);
-					}
-				});
-			$("#pstatus>div>img").mouseleave(function(e) {
-				var id = $(this).parent().attr("id");
-				var search = id.indexOf("_hover");
-				if( search == -1 ) {
-					$("#"+id).fadeOut(1);
-					$("#"+id+"_hover").fadeIn(1);
-					}
-				else {
-					id = id.substring( 0, search );
-					$("#"+id).fadeIn(1);
-					$("#"+id+"_hover").fadeOut(1);
-					}
-				});
-
+			var statusChanged = writePageStatus( data );
 			if( typeof onComplete === "function" ) onComplete( statusChanged );
 			}
 		});
+	}
+
+// Writes refreshPageStatus-shaped HTML (one entry per displayed page) into
+// .status1/.status2; returns whether anything changed. Used by
+// applyPageStatus() and by reloadBG(), whose response now carries the same
+// HTML (data[20], see engine/page_status.php) so a page turn has its footer
+// status without a second request.
+function writePageStatus( data ) {
+	var statusChanged = false;
+	for( var i = 0; i < data.length; i++ ) {
+		if( data[i] != statusText[i] ) {
+			statusText[i] = data[i];
+			$( ".status"+(i+1) ).html( data[i] );
+			statusChanged = true;
+			}
+		}
+	if( i < 2 ) {
+		$( ".status2" ).html( '' );
+		}
+	$("#pstatus>div>img").mouseenter(function(e) {
+		var id = $(this).parent().attr("id");
+		var search = id.indexOf("_hover");
+		if( search == -1 ) {
+			$("#"+id).fadeOut(1);
+			$("#"+id+"_hover").fadeIn(1);
+			}
+		else {
+			$("#"+id).fadeIn(1);
+			$("#"+id+"_hover").fadeOut(1);
+			}
+		});
+	$("#pstatus>div>img").mouseleave(function(e) {
+		var id = $(this).parent().attr("id");
+		var search = id.indexOf("_hover");
+		if( search == -1 ) {
+			$("#"+id).fadeOut(1);
+			$("#"+id+"_hover").fadeIn(1);
+			}
+		else {
+			id = id.substring( 0, search );
+			$("#"+id).fadeIn(1);
+			$("#"+id+"_hover").fadeOut(1);
+			}
+		});
+	return statusChanged;
 	}
 
 // Background safety net for status changes that happen while the user is
@@ -2663,9 +2672,11 @@ function changePic( data ) {
 					}
 				}
 			if( fpPages == "single" ) page = clk;
-			$('.pagePreview').fadeOut( 200, function(){
-				reloadBG( undefined, 'changePic' );
-				});
+			// Request and fade-out run side by side (the request used to
+			// start only after the 200 ms fade); reloadBG()'s success waits
+			// for the fade to end before swapping the page in.
+			$('.pagePreview').fadeOut( 200 );
+			reloadBG( undefined, 'changePic' );
 			}
 		// "data" was reassigned to an array by data.split("&") above, then
 		// compared against a string - a single-element array coerces to just
