@@ -922,6 +922,8 @@ $boxSize = array(
 			"width" => intval( pixel_( $fullSizes, $zoom ) ),
 			"height" => intval( pixel_( $sizes['Height'], $zoom ) )
 			);
+// Same box in exact points, for the JS defaultSizes (see there).
+$boxSizeExact = array( "width" => (float) $fullSizes, "height" => (float) $sizes['Height'] );
 	
 $pages2 = array();
 $ad_pages = array();
@@ -1921,9 +1923,15 @@ var origPic = {
 	Height: parseInt( '<?= $sizes["Top"] ?>' ),
 	};
 
+// Exact page-box size in points (no truncation). The fast-preview JPEG is
+// stretched to pixel(defaultSizes) while the high-res R3 render is drawn
+// at its natural size, which is pixel(true size); truncating 773.86 pt to
+// 773 (and 869.97 px to 869) made the preview ~0.15% shorter, so it
+// visibly shifted when the R3 render replaced it (or was removed on a
+// page turn). The box is now sized fractionally to match.
 var defaultSizes = {
-	Width: parseInt( '<?= point_( $boxSize["width"], $zoom ) ?>' ),
-	Height: parseInt( '<?= point_( $boxSize["height"], $zoom ) ?>' ),
+	Width: parseFloat( '<?= $boxSizeExact["width"] ?>' ),
+	Height: parseFloat( '<?= $boxSizeExact["height"] ?>' ),
 	};
 
 var defaultSizesTrim = {};
@@ -1944,8 +1952,8 @@ if( file[0]['Left'] == "0" ) {
 	}
  
 var alphaBoxSize = {
-	width: parseInt( pixel( defaultSizes['Width'] ) ),
-	height: parseInt( pixel( defaultSizes['Height'] ) )
+	width: pixel( defaultSizes['Width'] ),
+	height: pixel( defaultSizes['Height'] )
 	}
 	
 var width, height;
@@ -2046,8 +2054,8 @@ function rendering( command, newZoom ) {
 		$('#content_box').kinetic( 'detach' );
 				
 		var boxSize = {
-			width: parseInt( pixel( defaultSizes['Width'] ) ),
-			height: parseInt( pixel( defaultSizes['Height'] ) )
+			width: pixel( defaultSizes['Width'] ),
+			height: pixel( defaultSizes['Height'] )
 			}
 		
 		if( cMode == "SideBySide" ) {
@@ -2064,8 +2072,8 @@ function rendering( command, newZoom ) {
 				}, 50);
 			
 			boxSize = {
-				width: parseInt( pixel(  defaultSizes['Width'] ) ),
-				height: parseInt( pixel(  defaultSizes['Height'] ) )
+				width: pixel( defaultSizes['Width'] ),
+				height: pixel( defaultSizes['Height'] )
 				}
 						
 			if( cMode == "SideBySide" ) {
@@ -2631,8 +2639,6 @@ function changePic( data ) {
 		// them again once the new page's status and fast preview are in.
 		hideFooterControls();
 		data = data.split( "&" );
-		$("#renderedIMG1").hide( 0 ).attr('src', '' );
-		$("#renderedIMG2").hide( 0 ).attr('src', '' );
 		
 		if( data != '?page=flatlpan_preview' ) {
 			remarksHide( true );
@@ -2675,7 +2681,14 @@ function changePic( data ) {
 			// Request and fade-out run side by side (the request used to
 			// start only after the 200 ms fade); reloadBG()'s success waits
 			// for the fade to end before swapping the page in.
-			$('.pagePreview').fadeOut( 200 );
+			// The high-res R3 render (#renderedIMG1/2, inside .pagePreview)
+			// fades out WITH the page and is only removed once the fade is
+			// done. It used to be hidden at the click, so the old page's
+			// fast-preview JPEG showed through for the whole fade - a
+			// visible swap of two slightly different images.
+			$('.pagePreview').fadeOut( 200, function() {
+				$("#renderedIMG1, #renderedIMG2").hide( 0 );
+				} );
 			reloadBG( undefined, 'changePic' );
 			}
 		// "data" was reassigned to an array by data.split("&") above, then

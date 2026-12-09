@@ -225,8 +225,8 @@ function renderComparePages( file, place, nr ) {
 	if( previousCompareOperation != "diff" || nr == 1 || nr == 4 ) {
 		$("#"+place+"_img").fadeOut(0).hide(0);
 		var boxSize = {
-			width: parseInt( pixel( defaultSizes['Width'] ) ),
-			height: parseInt( pixel( defaultSizes['Height'] ) )
+			width: pixel( defaultSizes['Width'] ),
+			height: pixel( defaultSizes['Height'] )
 			}
 		if( cMode == "SideBySide" ) {
 			boxSize.width = boxSize.width*2+9;
@@ -514,8 +514,8 @@ function compareToggle( force ) {
 		$image.removeAttr('src').replaceWith($image.clone());
 		
 		var boxSize = {
-			width: parseInt( pixel( defaultSizes['Width'] ) ),
-			height: parseInt( pixel( defaultSizes['Height'] ) )
+			width: pixel( defaultSizes['Width'] ),
+			height: pixel( defaultSizes['Height'] )
 			}
 		
 		cMode = "";
@@ -603,8 +603,8 @@ function compareToggle( force ) {
 				$image.removeAttr('src').replaceWith($image.clone());
 				
 				var boxSize = {
-					width: parseInt( pixel( defaultSizes['Width'] ) ),
-					height: parseInt( pixel( defaultSizes['Height'] ) )
+					width: pixel( defaultSizes['Width'] ),
+					height: pixel( defaultSizes['Height'] )
 					}
 				
 				$(".pagePreview").css({
@@ -844,8 +844,8 @@ function comp_ophandle( val ) {
 		$image.removeAttr('src').replaceWith($image.clone());
 
 		var boxSize = {
-			width: parseInt( pixel( defaultSizes['Width'] ) ),
-			height: parseInt( pixel( defaultSizes['Height'] ) )
+			width: pixel( defaultSizes['Width'] ),
+			height: pixel( defaultSizes['Height'] )
 			}
 		
 		$(".pagePreview").css({
@@ -915,8 +915,8 @@ function comp_ophandle( val ) {
 function compareSlide( val ) {
 	var operation = $("select[name='comp_operation']").val();
 	var boxSize = {
-		width: parseInt( pixel( defaultSizes['Width'] ) ),
-		height: parseInt( pixel( defaultSizes['Height'] ) )
+		width: pixel( defaultSizes['Width'] ),
+		height: pixel( defaultSizes['Height'] )
 		}
 	var newWidth = boxSize.width;
 	if( pages == "2" ) newWidth = newWidth/2;
@@ -1427,12 +1427,13 @@ function reloadBG( switchTo, from ) {
 	  
 				$("#renderedIMG1").hide( 0 );
 				$("#renderedIMG2").hide( 0 );
-				pageID = new Array();
+				// One id per displayed page, the same flat shape the cold load
+				// builds. This pushed the whole data[4] array once per page
+				// (pageID = [[a,b],[a,b]] -> "a,b,a,b"), so every status poll
+				// computed each page's status twice. statusText starts empty
+				// so writePageStatus() always writes the new page's status.
+				pageID = data[4].slice();
 				statusText = new Array();
-				for( var i = 0; i < data[4].length; i++ ) {
-						pageID.push( data[4] );
-						statusText.push( data[5] );
-						}
 				pages = data[4].length;									
 				page = data[6].split("-")[0];
 				
@@ -1584,9 +1585,11 @@ function reloadBG( switchTo, from ) {
 					Height: parseInt( parseFloat( data[9] ) ),
 					};
 				
+				// Exact points, not truncated - see defaultSizes in
+				// flatplan_preview.php (preview vs R3 render size match).
 				defaultSizes = {
-					Width: parseInt( parseFloat( temp[0] ) ),
-					Height: parseInt( parseFloat( temp[1] ) ),
+					Width: parseFloat( temp[0] ),
+					Height: parseFloat( temp[1] ),
 					};
 				
 				console.log( "DEBUG");
