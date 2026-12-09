@@ -815,11 +815,14 @@ if( $_GET['op'] == 'reloadbg' ) {
 				// trimmed $file[]/$trim[] values - so the two pages'
 				// on-canvas positions and their actual (untrimmed) raster
 				// widths disagreed, most visibly on the right/second page.
-				$first->cropImage( $first->getImageWidth() - $trim[0]["Left"], $first->getImageHeight() , 0, 0 );
+				// Rounded, not truncated (Imagick casts to int): 639 - 29.17
+				// gave 609 instead of 610 px per page, so the composite came
+				// out ~0.2% narrower than the box it is stretched to.
+				$first->cropImage( (int) round( $first->getImageWidth() - $trim[0]["Left"] ), $first->getImageHeight() , 0, 0 );
 
 				reloadbgEnsurePreview( str_replace( ".pdf", "-cropbox.jpg", $file[1]["Name"] ), "cropbox", 1 );
 				$second = new Imagick( str_replace( ".pdf", "-cropbox.jpg", $file[1]["Name"] ) );
-				$second->cropImage( $second->getImageWidth() - $trim[1]["Left"], $second->getImageHeight() , $trim[1]["Left"], 0 );
+				$second->cropImage( $second->getImageWidth() - (int) round( $trim[1]["Left"] ), $second->getImageHeight() , (int) round( $trim[1]["Left"] ), 0 );
 
 				$image = new Imagick();
 				$image->newImage( ( $first->getImageWidth() + $second->getImageWidth() ), $first->getImageHeight(), new ImagickPixel('rgb( 178, 178, 178 )') );
