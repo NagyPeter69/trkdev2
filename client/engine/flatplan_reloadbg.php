@@ -27,6 +27,18 @@ if( isset( $_SESSION['intra_user'] ) ) {
 		}
 	}
 	
+// Regenerates page $i's preview JPEG (PDF_prework(), the upload-time
+// generator) when it is missing or stale - see previewJpegStale() in
+// engine/engine.php. pageinfo column 14 is `boxes`.
+function reloadbgEnsurePreview( $jpg, $kind, $i ) {
+	global $pid, $pinfoRows;
+	$boxes = isset( $pinfoRows[$i][0][14] ) ? $pinfoRows[$i][0][14] : "";
+	if( previewJpegStale( $jpg, $boxes, $kind ) && !empty( $pid[$i] ) ) {
+		error_log( "reloadbg: regenerating stale/missing preview ".$jpg );
+		PDF_prework( $pid[$i] );
+		}
+	}
+
 function addingNumber( $szamok ) {
 	$szamok = str_split( $szamok );
 	$osszeg = 0;
@@ -785,17 +797,13 @@ if( $_GET['op'] == 'reloadbg' ) {
 		case "mediabox":
 			if( count( $pages ) == "1" ) {
 				$imgData = str_replace( ".pdf", "-cropbox.jpg", $file[0]["Name"] );
-				if( !is_file( $imgData ) ) {
-					PDF_prework( $pid[0] );
-					}
+				reloadbgEnsurePreview( $imgData, "cropbox", 0 );
 				
 				$imgData = file_get_contents($imgData);
 				$imgData = base64_encode($imgData);
 				}
 			else {
-				if( !is_file( str_replace( ".pdf", "-cropbox.jpg", $file[0]["Name"] ) ) ) {
-					PDF_prework( $pid[0] );
-					}
+				reloadbgEnsurePreview( str_replace( ".pdf", "-cropbox.jpg", $file[0]["Name"] ), "cropbox", 0 );
 				$first = new Imagick( str_replace( ".pdf", "-cropbox.jpg", $file[0]["Name"] ) );
 				// cropImage() removes the spine-side overhang so this page's
 				// raster is left at its real trimmed width - deliberately
@@ -809,9 +817,7 @@ if( $_GET['op'] == 'reloadbg' ) {
 				// widths disagreed, most visibly on the right/second page.
 				$first->cropImage( $first->getImageWidth() - $trim[0]["Left"], $first->getImageHeight() , 0, 0 );
 
-				if( !is_file( str_replace( ".pdf", "-cropbox.jpg", $file[1]["Name"] ) ) ) {
-					PDF_prework( $pid[1] );
-					}
+				reloadbgEnsurePreview( str_replace( ".pdf", "-cropbox.jpg", $file[1]["Name"] ), "cropbox", 1 );
 				$second = new Imagick( str_replace( ".pdf", "-cropbox.jpg", $file[1]["Name"] ) );
 				$second->cropImage( $second->getImageWidth() - $trim[1]["Left"], $second->getImageHeight() , $trim[1]["Left"], 0 );
 
@@ -835,19 +841,15 @@ if( $_GET['op'] == 'reloadbg' ) {
 		case "trimbox":
 			if( count( $pages ) == "1" ) {
 				$imgData = str_replace( ".pdf", "-trimbox.jpg", $file[0]["Name"] );
-				if( !is_file( $imgData ) ) {
-					PDF_prework( $pid[0] );
-					}
+				reloadbgEnsurePreview( $imgData, "trimbox", 0 );
 				$imgData = file_get_contents($imgData);
 				$imgData = base64_encode($imgData);
 				}
 			else {
-				if( !is_file( str_replace( ".pdf", "-cropbox.jpg", $file[0]["Name"] ) ) ) {
-					PDF_prework( $pid[0] );
-					}
-				if( !is_file( str_replace( ".pdf", "-cropbox.jpg", $file[1]["Name"] ) ) ) {
-					PDF_prework( $pid[1] );
-					}	
+				// Checked the -cropbox.jpg here although this branch loads
+				// the -trimbox.jpg files below.
+				reloadbgEnsurePreview( str_replace( ".pdf", "-trimbox.jpg", $file[0]["Name"] ), "trimbox", 0 );
+				reloadbgEnsurePreview( str_replace( ".pdf", "-trimbox.jpg", $file[1]["Name"] ), "trimbox", 1 );
 					
 				$first = new Imagick( str_replace( ".pdf", "-trimbox.jpg", $file[0]["Name"] ) );
 				$second = new Imagick( str_replace( ".pdf", "-trimbox.jpg", $file[1]["Name"] ) );

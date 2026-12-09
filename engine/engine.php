@@ -608,6 +608,36 @@ function checkTransferRight( $uid ) {
 	return $return;
 	}
 
+// Pixel size PDF_prework() renders a page's -cropbox.jpg / -trimbox.jpg at
+// (1 px per pt, same box formulas as below), from pageinfo.boxes (the R3
+// GETDATA text PDF_prework() stores). null when the text can't be parsed.
+function previewJpegExpectedSize( $boxesText, $kind ) {
+	$b = array();
+	foreach( array( "MediaBox", "CropBox", "TrimBox" ) as $n ) {
+		if( !preg_match( '/'.$n.'\s*=\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)/', (string) $boxesText, $m ) ) return null;
+		$b[$n] = array( (float) $m[1], (float) $m[2], (float) $m[3], (float) $m[4] );
+		}
+	$M = $b["MediaBox"]; $C = $b["CropBox"]; $T = $b["TrimBox"];
+	if( $kind == "cropbox" ) return array( $M[2]-$M[0], $M[3]-$M[1] );
+	return array( $T[2]-$T[0]-( $C[0]-$M[0] ), ( $T[3]-( $M[3]-$C[3] ) )-( $T[1]-( $C[1]-$M[1] ) ) );
+	}
+
+// True when a page's precompiled preview JPEG is missing or its size doesn't
+// match the page's own box - e.g. the 709 -cropbox.jpg files (ELLE 2603,
+// ELKUL 2602) rendered with the old fixed 1 cm bleed before the 2026-07-24
+// PDF_prework() fix. The Pages View stretches these to the page box while
+// the R3 render is drawn at true size, so a stale one makes the page jump
+// when the R3 render replaces it. Decided by size only: file dates are
+// unreliable (the August migration copy rewrote many of them).
+function previewJpegStale( $jpg, $boxesText, $kind ) {
+	if( !is_file( $jpg ) ) return true;
+	$exp = previewJpegExpectedSize( $boxesText, $kind );
+	if( $exp === null ) return false;
+	$sz = @getimagesize( $jpg );
+	if( !$sz ) return true;
+	return ( abs( $sz[0]-$exp[0] ) > 1.5 || abs( $sz[1]-$exp[1] ) > 1.5 );
+	}
+
 function PDF_prework( $id ) {
 	$pageinfo = sql_aget( "pageinfo", "id='".$id."'", "*" );
 	$tag = $pageinfo[0]["state"];
