@@ -1316,9 +1316,9 @@ function reloadBG( switchTo, from ) {
 	disableZoom = true;
 	// changePic() already does this on its own nav-arrow-click path, but
 	// toggleTool() (switching single/pair mode) calls reloadBG() directly,
-	// bypassing changePic() entirely - this covers that path too. Harmless
-	// to repeat here since .css() is idempotent.
-	$(".status1, .status2, #colorStdLabel1, #colorStdLabel2").css( "visibility", "hidden" );
+	// bypassing changePic() entirely - this covers that path too. This
+	// navigation's own gen; the reveal waits for its status + fast preview.
+	var footerNavGen = hideFooterControls();
 	$("#renderCounter").val( ( parseInt( $("#renderCounter").val() )+1 ) ).trigger("onchange");
 	if( switchTo == undefined ) {
 		switchTo = $('#boxes').attr( 'src' ).split("/").pop(-1).split(".")[0];
@@ -1645,12 +1645,14 @@ function reloadBG( switchTo, from ) {
 				// the footer lays out exactly once per navigation, with
 				// already-correct content, instead of once with
 				// still-stale status text and again whenever the poll
-				// happens to land. showFooterControls() (called once the
-				// image render actually finishes) only reveals what's
-				// already positioned here - it never repositions.
+				// happens to land. The reveal (hideFooterControls()'s gate)
+				// happens once this status is in AND rendering() has the
+				// fast preview up - it never repositions.
 				applyPageStatus( function() {
 					centerToolbar();
+					footerStatusApplied( footerNavGen );
 					});
+				footerArmPreview( footerNavGen );
 
 				setTimeout( function(){
 					placeBox('force', '', from ); }, 50 );

@@ -1631,6 +1631,16 @@ function applyPageStatus( onComplete ) {
 		data: 'op=refreshPageStatus&pagesID='+Pages+'&fpver='+opt+'&intra_user=<?= $_SESSION['intra_user'] ?>&part='+$("#part").val(),
 		dataType: 'json',
 		success:function( data ) {
+			// Answer for pages no longer shown (a background poll sent just
+			// before a navigation, landing after it): don't write the old
+			// page's buttons into the footer. The footer is now revealed
+			// before the high-res render, so this window matters more.
+			// onComplete still runs so the poll keeps rescheduling itself;
+			// reloadBG()'s own callback is gen-checked (footerStatusApplied).
+			if( pageID.toString() !== Pages ) {
+				if( typeof onComplete === "function" ) onComplete( false );
+				return;
+				}
 			var statusChanged = false;
 			for( var i = 0; i < pageID.length; i++ ) {
 				if( data[i] != statusText[i] ) {
@@ -2173,8 +2183,11 @@ function rendering( command, newZoom ) {
 		var sendcolors = colors;
 
 		// Fast preview is now at its final size/position: remarks may show,
-		// the high-res render below builds up underneath them.
+		// the high-res render below builds up underneath them. Same moment
+		// for the footer's approve/reject + color standard (see
+		// hideFooterControls()), so the whole footer lands with the preview.
 		$(".pagePreview").fadeIn( 200, remarksViewReady );
+		footerPreviewShown();
 		
 		if( !mobile || zoom > 80 ) {
 			$("#kep").css("overflow", "hidden");
@@ -2605,12 +2618,9 @@ function changePic( data ) {
 		// them - otherwise they sit there fully clickable, still showing the
 		// PREVIOUS page's state, for the whole render round-trip (can be over
 		// a second), and a click during that window approves/rejects the
-		// wrong page. visibility (not display) so centerToolbar() - now
-		// called from reloadBG(), well before the image render finishes -
-		// can still measure their width while hidden; showFooterControls()
-		// (called once the image render actually completes and it's safe)
-		// reveals what's already correctly positioned here.
-		$(".status1, .status2, #colorStdLabel1, #colorStdLabel2").css( "visibility", "hidden" );
+		// wrong page. hideFooterControls() (see its gate comment) reveals
+		// them again once the new page's status and fast preview are in.
+		hideFooterControls();
 		data = data.split( "&" );
 		$("#renderedIMG1").hide( 0 ).attr('src', '' );
 		$("#renderedIMG2").hide( 0 ).attr('src', '' );
@@ -2674,7 +2684,7 @@ function changePic( data ) {
 			// approve/reject state - never stopped being valid. Undo the
 			// hide from above rather than leaving the buttons stuck
 			// invisible with no render ever coming to reveal them again.
-			$(".status1, .status2, #colorStdLabel1, #colorStdLabel2").css( "visibility", "visible" );
+			footerCancelHide();
 			}
 		}
 	}
@@ -3651,16 +3661,74 @@ function centerToolbar( animate ) {
 	return pagesLeft;
 	}
 
-// Split out of centerToolbar() - positioning now runs from reloadBG(),
-// synchronously with navigation, well before the (much slower, more
-// variable-latency) page image has finished rendering. Revealing here too
-// would let an approve/reject click land on the wrong, not-yet-superseded
-// page; call this instead, only once rendering() actually finishes and
-// disableZoom clears, to reveal the (already correctly positioned) controls.
-function showFooterControls() {
-	if( !disableZoom ) {
+// Footer reveal gate for the approve/reject controls and their trailing
+// color-standard labels. Navigation hides them at once (they still show the
+// PREVIOUS page, and a click would approve/reject the wrong one) and shows
+// them again as soon as both of these hold for that same navigation:
+//   - statusReady:  applyPageStatus() has written the NEW page's status
+//                   (its buttons carry the new page IDs) and centerToolbar()
+//                   has positioned it (see reloadBG());
+//   - previewReady: the new page's fast preview is on screen (rendering()'s
+//                   .pagePreview fadeIn, armed by reloadBG()'s success).
+// So the whole footer appears together with the fast preview, and only the
+// high-res render builds up afterwards. They used to wait for the high-res
+// render (tesztAjax.php round-trip, often the slowest step), which also
+// revealed them even if applyPageStatus() hadn't landed yet - stale buttons.
+// footerGen discards callbacks from a navigation that was superseded.
+var footerGen = 0;
+var footerStatusReady = true;
+var footerPreviewArmed = false;
+var footerPreviewReady = true;
+function hideFooterControls() {
+	footerGen++;
+	footerStatusReady = false;
+	footerPreviewArmed = false;
+	footerPreviewReady = false;
+	// visibility (not display) so centerToolbar() can still measure them.
+	$(".status1, .status2, #colorStdLabel1, #colorStdLabel2").css( "visibility", "hidden" );
+	return footerGen;
+	}
+function footerTryReveal() {
+	if( footerStatusReady && footerPreviewReady ) {
 		$(".status1, .status2, #colorStdLabel1, #colorStdLabel2").css( "visibility", "visible" );
 		}
+	}
+// reloadBG() success: the new page's data and fast-preview image are in.
+function footerArmPreview( gen ) {
+	if( gen === footerGen ) footerPreviewArmed = true;
+	}
+// applyPageStatus() for the new page finished and centerToolbar() ran.
+function footerStatusApplied( gen ) {
+	if( gen !== footerGen ) return;
+	footerStatusReady = true;
+	footerTryReveal();
+	}
+// rendering(): the fast preview is now at its final size/position.
+function footerPreviewShown() {
+	if( footerPreviewArmed ) {
+		footerPreviewArmed = false;
+		footerPreviewReady = true;
+		}
+	footerTryReveal();
+	// Lift the first-load curtain on the fast preview too, not only on the
+	// high-res render.
+	fpInitOverlayReady.canvas = true;
+	fpInitOverlayCheck();
+	}
+// Navigation was aborted (no page in that direction): the shown page and
+// its controls never stopped being valid.
+function footerCancelHide() {
+	footerGen++;
+	footerStatusReady = true;
+	footerPreviewArmed = false;
+	footerPreviewReady = true;
+	footerTryReveal();
+	}
+
+// Called when a render (rendering()) finishes. Safety net only: the gate
+// above normally revealed the controls at fast-preview time already.
+function showFooterControls() {
+	footerTryReveal();
 	fpInitOverlayReady.canvas = true;
 	fpInitOverlayCheck();
 	}
