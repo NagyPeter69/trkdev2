@@ -806,6 +806,7 @@ elseif( count( $pages ) > 1 ) {
 	$file[0]["Width"] = $sizes['Width'];
 	$sizes['Height'] -= 2*$correctionBox[0]['Bottom'];
 	$sizes['Height'] = pixel_( $sizes['Height'], $bgDPI );
+	$leftPageHeight = $sizes['Height'];
 	
 	switch( $correctionBoxTemp ) {
 		case 'mediabox':
@@ -829,7 +830,12 @@ elseif( count( $pages ) > 1 ) {
 	$sizes['Width'] = pixel_( $sizes['Width'], $bgDPI );
 	$file[1]["Width"] = $sizes['Width'];
 	$sizes['Height'] -= 2*$correctionBox[1]['Bottom'];
-	$sizes['Height'] = intval( pixel_( $sizes['Height'], $bgDPI ) );
+	// Exact, not intval() (773.86 -> 773 made the first box 0.1% short),
+	// and in Show Bleed the LEFT page's height, as reloadbg and the R3
+	// render use: an ad (830.55 pt) on the right of an editorial page
+	// (832.2 pt) made the first spread's box/fit zoom too small.
+	$sizes['Height'] = pixel_( $sizes['Height'], $bgDPI );
+	if( $correctionBoxTemp == 'mediabox' ) $sizes['Height'] = $leftPageHeight;
 	
 	$fullSizes = ( $file[0]["Right"]-$file[0]["Left"] )+( $file[1]["Right"]- $file[1]['Left']);
 	}
