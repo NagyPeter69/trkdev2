@@ -258,8 +258,11 @@ if( $_GET['op'] == 'reloadbg' ) {
 	$postfix = $_SESSION['intra_user'];
 	if( count( $pages ) > 1 ) {
 		$correctionBox[2] = $correctionBoxTemp = $user[0][15];
-		$box = getPDFBox( "Mediabox Trimbox Cropbox Bleedbox", $pageinfo );
-		$box = boxOrPlaceholder( $box, 'pageinfo id '.( $pageinfo[0][0] ?? '?' ) );
+		// Each page's own boxes: $pageinfo is only the LAST page's row
+		// after the loop, so an ad next to an editorial page (10 vs 10.29 mm
+		// slug) gave both pages the right page's MediaBox in Show Bleed.
+		$box = getPDFBox( "Mediabox Trimbox Cropbox Bleedbox", $pinfoRows[0] );
+		$box = boxOrPlaceholder( $box, 'pageinfo id '.( $pinfoRows[0][0][0] ?? '?' ) );
 		$differences = array(
 			"Left" => ( $box["Cropbox"][0] - $box["Mediabox"][0] ),
 			"Bottom" => ( $box["Cropbox"][1] - $box["Mediabox"][1] ),
@@ -360,8 +363,8 @@ if( $_GET['op'] == 'reloadbg' ) {
 		$file[0]["Name"] = $temp2;
 	
 		$correctionBox[2] = $correctionBoxTemp = $user[0][15];
-		$box = getPDFBox( "Mediabox Trimbox Cropbox Bleedbox", $pageinfo );
-		$box = boxOrPlaceholder( $box, 'pageinfo id '.( $pageinfo[0][0] ?? '?' ) );
+		$box = getPDFBox( "Mediabox Trimbox Cropbox Bleedbox", $pinfoRows[1] );
+		$box = boxOrPlaceholder( $box, 'pageinfo id '.( $pinfoRows[1][0][0] ?? '?' ) );
 		$differences = array(
 			"Left" => ( $box["Cropbox"][0] - $box["Mediabox"][0] ),
 			"Bottom" => ( $box["Cropbox"][1] - $box["Mediabox"][1] ),
@@ -535,7 +538,12 @@ if( $_GET['op'] == 'reloadbg' ) {
 		}
 			
 	if( $_POST['switchTo'] != "" ) {
-		$newsize = $fullSizes."x".$sizes['Height'];
+		// A spread's height is the left page's: tesztAjax draws the right
+		// page shifted to line its TrimBox up with the left one, so an ad
+		// (10 mm slug, 830.55 pt) next to an editorial page (10.29 mm,
+		// 832.2 pt) still renders 832.2 pt tall. $sizes is the right page's.
+		$spreadH = ( count( $pages ) > 1 && $user[0][15] == "mediabox" ) ? ( $file[0]["Top"] - $file[0]["Bottom"] ) : $sizes['Height'];
+		$newsize = $fullSizes."x".$spreadH;
 		$cbox = $correctionBox;
 		$file[0]["Width"] = pixel_( $file[0]["Width"], 100 );
 		$file[0]["Height"] = pixel_( $file[0]["Height"], 100 );
@@ -832,7 +840,10 @@ if( $_GET['op'] == 'reloadbg' ) {
 					// $first's own actual (now correctly trimmed) width -
 					// not a separately-derived point value - guarantees no
 					// gap/overlap regardless of $file[]/$trim[]'s formulas.
-					$image->compositeImage($second, $second->getImageCompose(), $first->getImageWidth(), 0);
+					// Same vertical shift tesztAjax gives the right page (TrimBox
+					// bottoms aligned); 0 when both pages have the same slug.
+					$secondY = (int) round( ( $first->getImageHeight() - $trim[0]["Bottom"] ) - ( $second->getImageHeight() - $trim[1]["Bottom"] ) );
+					$image->compositeImage($second, $second->getImageCompose(), $first->getImageWidth(), $secondY);
 					$image->compositeImage($first, $first->getImageCompose(), 0, 0);
 				$image->writeImage( "r3/bg".$postfix.".jpg" );
 				$imgData = base64_encode(file_get_contents( "r3/bg".$postfix.".jpg" ) );
