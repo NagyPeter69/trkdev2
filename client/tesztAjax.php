@@ -54,6 +54,9 @@ function tesztAjaxCacheKey( $terminalPath ) {
 		'get' => $_GET,
 		'post' => $_POST,
 		'files' => $fileStamps,
+		// Bump when render geometry changes, or cached renders keep the old
+		// one (3: whole-pixel sizes, exact zoom scale).
+		'renderVersion' => 3,
 		) );
 
 	return md5( $keyInput );
@@ -137,6 +140,17 @@ function PDFtoImage__( $sizes, $to ) {
 	//$col = "ISOnewspaper26v4";
 	
 	error_log( "R3 DEBUG" );
+	
+	// R3 squeezes left..right x bottom..top into width x height WHOLE
+	// pixels. Callers pass fractional sizes (649.7 px, and the right page's
+	// region padded by a fixed 29 pt), so renders came out ~0.1% small and
+	// the fast preview (exact size) jumped by up to ~1.5 px when the R3
+	// render replaced it. Ask for whole pixels and size the region to them
+	// at exactly the view zoom (left/top edges kept).
+	$sizes['width'] = max( 1, (int) round( $sizes['width'] ) );
+	$sizes['height'] = max( 1, (int) round( $sizes['height'] ) );
+	$sizes['right'] = $sizes['left'] + point__( $sizes['width'] );
+	$sizes['bottom'] = $sizes['top'] - point__( $sizes['height'] );
 	
 	if( $colors != "" ) {
 		$color = "";
@@ -305,7 +319,9 @@ elseif( $difference > 0 && $_POST['file'][1]["Name"] != "" ) {
 			$image->profileImage('icc', $icc_rgb);
 			$image->setImageFormat('jpg');
 			$image->compositeImage($first, $first->getImageCompose(), 0, 0); 
-			$image->compositeImage($second, $second->getImageCompose(), $sizesOld['width'], 0); 
+			// Next to the left render's real (whole-pixel) width, not the float
+			// width truncated by Imagick.
+			$image->compositeImage($second, $second->getImageCompose(), $first->getImageWidth(), 0); 
 		$image->writeImage("engine/r3/".$to); 
 		$imgData = base64_encode(file_get_contents( "engine/r3/".$to ) );
 		$imgData = 'data:'.mime_content_type( "engine/r3/".$to ).';base64,'.$imgData;		
