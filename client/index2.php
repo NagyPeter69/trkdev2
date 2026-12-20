@@ -178,6 +178,7 @@ elseif( isset($_POST['username'] ) && isset($_POST['password'] ) ) {
 		else {
 			$login_error = "Invalid Username";
 			}
+		logLoginFailure( $_POST['username'], $login_error );
 		securityAlert( $_POST['username'], $_POST['password'] );
 		}
 	}

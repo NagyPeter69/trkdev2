@@ -1209,6 +1209,21 @@ infra change (nginx reinstall/config regen, php-fpm pool reset from a template, 
 both of these are still in place — `systemctl reload nginx` / `restart php8.4-fpm` after
 editing either.
 
+## Real client IPs + fail2ban (2026-12-20)
+
+Internet traffic arrives through the Sophos WAF as `10.10.30.250`; the real client is the
+LAST `X-Forwarded-For` entry (the WAF appends it after anything the client sent). nginx now
+restores it (`/etc/nginx/conf.d/trk-realip.conf`), so `REMOTE_ADDR` and the nginx access log
+show real IPs for outside users. fail2ban (jails `trk-login`, `trk-scan`, `sshd`) bans web
+clients in nginx (403 via a `geo` list), not nftables - a firewall ban would hit `.250`, i.e.
+everyone. Full layout, reasoning and commands: `bin/fail2ban/README.md`.
+
+- Never treat `10.10.30.250` as a caller's identity: until 2026-12-20 the 24 Switch handlers
+  accepted it, which let any internet client past their IP gate (fixed in 0d051c8; Switch
+  itself calls from `192.168.1.8`).
+- Failed logins are logged to the journal (`journalctl -t trk-auth`) besides the alert mail,
+  whose IP line now uses `REMOTE_ADDR` (the raw header could carry forged entries).
+
 ## SSL
 
 Current cert: `*.colorcom.hu` wildcard, valid through 2026-10-06, installed at

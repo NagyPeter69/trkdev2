@@ -1,0 +1,39 @@
+# Tracker fail2ban setup, 2026-12-20. Web jails ban in nginx (action
+# trk-nginx-deny), not the firewall - see action.d/trk-nginx-deny.conf.
+[DEFAULT]
+# Local LAN, office, VPN, and the Sophos itself (10.10.30.250 - if a request
+# ever arrives without a forwarded IP, it must not ban everyone).
+ignoreip = 127.0.0.0/8 ::1 10.10.30.0/24 192.168.1.0/24 10.81.0.0/24
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+# Repeat offenders get doubling ban times, capped at a week.
+bantime.increment = true
+bantime.maxtime   = 1w
+banaction = nftables-multiport
+banaction_allports = nftables-allports
+
+# SSH is only reachable from LAN/VPN today (all ignored above), so this is
+# a safety net in case port 22 is ever forwarded.
+[sshd]
+enabled = true
+backend = systemd
+
+[trk-login]
+enabled  = true
+filter   = trk-login
+backend  = systemd
+action   = trk-nginx-deny
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+
+[trk-scan]
+enabled  = true
+filter   = trk-scan
+logpath  = /var/log/nginx/access.log
+backend  = polling
+action   = trk-nginx-deny
+maxretry = 2
+findtime = 1h
+bantime  = 1d

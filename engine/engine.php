@@ -300,6 +300,19 @@ function sessionTokenValid( $accountId, $token ) {
 	return !empty( $token ) && hash_equals( $check[0][0], hash( 'sha256', $token ) );
 	}
 
+// One line per failed Tracker login to the system journal (tag trk-auth),
+// read by fail2ban's trk-login jail (/etc/fail2ban/filter.d/trk-login.conf).
+// The IP comes first so nothing in the typed username can be mistaken for it;
+// REMOTE_ADDR is the real client because nginx restores it from the Sophos
+// WAF's X-Forwarded-For (conf.d/trk-realip.conf).
+function logLoginFailure( $uname, $result ) {
+	$ip = $_SERVER['REMOTE_ADDR'] ?? '-';
+	$uname = json_encode( mb_substr( preg_replace( '/[^\P{C}]/u', '?', (string) $uname ), 0, 64 ), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE );
+	openlog( 'trk-auth', LOG_PID, LOG_AUTH );
+	syslog( LOG_WARNING, 'login failure ip='.$ip.' user='.$uname.' result='.str_replace( ' ', '_', $result ) );
+	closelog();
+	}
+
 function securityAlert( $uname, $pass ) {
 	$subject = "Sikertelen Tracker bejelentkezés";
 	
@@ -320,8 +333,9 @@ function securityAlert( $uname, $pass ) {
 	$body .= "Eredmény: ".$res."<br>";
 	$body .= "<br>";
 	$body .= "Egyéb adatok:<br>";
-	$body .= "IP cím: ".$_SERVER['HTTP_X_FORWARDED_FOR']."<br>";
-	//$body .= "IP cím: ".$_SERVER['REMOTE_ADDR']."<br>";
+	// REMOTE_ADDR, not X-Forwarded-For: nginx already takes the real client
+	// from the WAF's header, and the raw header can carry client-forged entries.
+	$body .= "IP cím: ".( $_SERVER['REMOTE_ADDR'] ?? '' )."<br>";
 	$body .= "Böngésző: ".$_SERVER['HTTP_USER_AGENT']."<br>";
 	
 	$to = "peter@colorcom.hu|peter@colorcom.hu";
