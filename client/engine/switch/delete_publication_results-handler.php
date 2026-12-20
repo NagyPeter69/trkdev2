@@ -18,9 +18,13 @@
 // reaches this server. Revisit once the network side stops masquerading
 // Switch's traffic or adds a forwarding header.
 // 2026-10-25: since the 2026-10-23 gateway change Switch arrives un-NATed
-// as 192.168.1.8 (every callback here was 403ing); 10.10.30.250 stays in
-// case the gateway masquerades it again.
-if( !in_array( $_SERVER['REMOTE_ADDR'] ?? '', array( '10.10.30.250', '192.168.1.8' ), true ) ) {
+// as 192.168.1.8 (every callback here was 403ing).
+// 2026-12-20: 10.10.30.250 removed. It is the Sophos WAF's own address, which
+// every internet request carries (the WAF proxies, the real client IP is only
+// in X-Forwarded-For) and this path is reachable through it - so accepting
+// it let any internet client past this check. If Switch ever arrives NATed
+// again, fix that on the gateway rather than re-adding .250 here.
+if( !in_array( $_SERVER['REMOTE_ADDR'] ?? '', array( '192.168.1.8' ), true ) ) {
 	http_response_code( 403 );
 	exit;
 	}
